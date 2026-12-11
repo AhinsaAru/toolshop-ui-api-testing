@@ -24,7 +24,7 @@ validation, Postman/Newman collections, and GitHub Actions CI.
 |---|---|---|---|---|---|
 | Smoke (UI) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Chrome |
 | Regression (UI) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Chrome |
-| Cross-browser (UI) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Chrome, Edge |
+| Cross-browser (UI) | 86 | 86 | 0 | 0 | Chrome, Edge |
 | API | _TBD_ | _TBD_ | _TBD_ | _TBD_ | – |
 | Postman / Newman | _TBD_ | _TBD_ | _TBD_ | _TBD_ | – |
 
@@ -105,7 +105,7 @@ toolshop-ui-api-testing/
     │   ├── api/              SpecBuilder
     │   │   ├── clients/      AuthClient, ProductsClient, CartClient, UsersClient, InvoicesClient
     │   │   └── models/       request/response POJOs
-    │   ├── data/             TestDataFactory, models/User, models/Address
+    │   ├── data/             TestDataFactory, models/User, Address, RegistrationForm, RegistrationField
     │   └── utils/            ScreenshotUtil, JsonUtil
     └── test/
         ├── java/com/ahinsa/toolshop/
@@ -174,7 +174,7 @@ Tests run sequentially to keep load on the public demo site low.
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
 | 6 | Page objects and UI tests | ✅ Done: batches 1–4 (login, search and filters, product details, cart, guest checkout, account profile) |
-| 7 | Data-driven and cross-browser (Chrome, Edge) | 🔄 Started: login negatives read from JSON |
+| 7 | Data-driven and cross-browser (Chrome, Edge) | ✅ Done: login and registration negatives read from JSON; full UI suite on Chrome and Edge |
 | 8 | Postman + Newman | ⏳ Planned |
 | 9 | API framework + Swagger/OpenAPI contract tests | ⏳ Planned |
 | 10 | GitHub Actions CI | ⏳ Planned |

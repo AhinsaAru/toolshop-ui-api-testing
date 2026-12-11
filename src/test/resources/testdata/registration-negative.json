@@ -1,0 +1,21 @@
+[
+  { "testCaseId": "REG-002", "description": "First name empty", "field": "FIRST_NAME", "value": "", "expectedError": "First name is required" },
+  { "testCaseId": "REG-002", "description": "Last name empty", "field": "LAST_NAME", "value": "", "expectedError": "Last name is required" },
+  { "testCaseId": "REG-002", "description": "Date of birth empty", "field": "DATE_OF_BIRTH", "value": "", "expectedError": "Date of Birth is required" },
+  { "testCaseId": "REG-002", "description": "Country not selected", "field": "COUNTRY", "value": "", "expectedError": "Country is required" },
+  { "testCaseId": "REG-002", "description": "Postal code empty", "field": "POSTAL_CODE", "value": "", "expectedError": "Postcode is required" },
+  { "testCaseId": "REG-002", "description": "House number empty", "field": "HOUSE_NUMBER", "value": "", "expectedError": "House number is required" },
+  { "testCaseId": "REG-002", "description": "Street empty", "field": "STREET", "value": "", "expectedError": "Street is required" },
+  { "testCaseId": "REG-002", "description": "City empty", "field": "CITY", "value": "", "expectedError": "City is required" },
+  { "testCaseId": "REG-002", "description": "State empty", "field": "STATE", "value": "", "expectedError": "State is required" },
+  { "testCaseId": "REG-002", "description": "Phone empty", "field": "PHONE", "value": "", "expectedError": "Phone is required" },
+  { "testCaseId": "REG-002", "description": "Email empty", "field": "EMAIL", "value": "", "expectedError": "Email is required" },
+  { "testCaseId": "REG-002", "description": "Password empty", "field": "PASSWORD", "value": "", "expectedError": "Password is required" },
+  { "testCaseId": "REG-003", "description": "Email without @", "field": "EMAIL", "value": "qa.example.com", "expectedError": "Email format is invalid" },
+  { "testCaseId": "REG-003", "description": "Email without domain", "field": "EMAIL", "value": "qa@", "expectedError": "Email format is invalid" },
+  { "testCaseId": "REG-004", "description": "Password of 7 characters (message wording not checked: it says 6)", "field": "PASSWORD", "value": "Qa$1234", "expectedError": null },
+  { "testCaseId": "REG-005", "description": "Password without uppercase (message wording not checked)", "field": "PASSWORD", "value": "qa$12345", "expectedError": null },
+  { "testCaseId": "REG-005", "description": "Password without lowercase (message wording not checked)", "field": "PASSWORD", "value": "QA$12345", "expectedError": null },
+  { "testCaseId": "REG-005", "description": "Password without number (message wording not checked)", "field": "PASSWORD", "value": "Qa$abcde", "expectedError": null },
+  { "testCaseId": "REG-005", "description": "Password without symbol (message wording not checked)", "field": "PASSWORD", "value": "Qa123456", "expectedError": null }
+]

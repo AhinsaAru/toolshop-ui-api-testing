@@ -111,6 +111,24 @@ public abstract class BasePage {
     }
 
     /**
+     * Waits until at least one matching request has completed and no further one completes for 1 s.
+     * For pages that fire the same request more than once (the register page's address lookup
+     * does), where the last response, not the first, decides the final state.
+     */
+    protected void waitForRequestsToSettle(String urlRegex) {
+        long[] previousCount = {-1};
+        new WebDriverWait(driver, PAGE_LOAD_TIMEOUT)
+                .pollingEvery(Duration.ofMillis(1000))
+                .withMessage("requests matching " + urlRegex + " to complete and settle")
+                .until(webDriver -> {
+                    long current = countCompletedRequests(urlRegex);
+                    boolean settled = current > 0 && current == previousCount[0];
+                    previousCount[0] = current;
+                    return settled;
+                });
+    }
+
+    /**
      * Waits until the number of matching elements is the same on two polls 500 ms apart.
      * Needed because the product grid renders cards in steps (e.g. 4 cards, then 9).
      */
@@ -133,6 +151,13 @@ public abstract class BasePage {
     protected void replaceValueAndLeaveField(By locator, String value) {
         WebElement field = waitForClickable(locator);
         field.sendKeys(Keys.chord(Keys.CONTROL, "a"), value);
+        field.sendKeys(Keys.TAB);
+    }
+
+    /** Empties a field the way a user does (select all, delete) and leaves it so Angular validates it. */
+    protected void clearField(By locator) {
+        WebElement field = waitForClickable(locator);
+        field.sendKeys(Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
         field.sendKeys(Keys.TAB);
     }
 
