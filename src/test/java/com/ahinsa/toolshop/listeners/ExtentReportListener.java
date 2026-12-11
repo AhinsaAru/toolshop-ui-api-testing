@@ -5,7 +5,11 @@ import com.ahinsa.toolshop.driver.DriverFactory;
 import com.ahinsa.toolshop.utils.ScreenshotUtil;
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
+import com.aventstack.extentreports.markuputils.MarkupHelper;
 import com.aventstack.extentreports.reporter.ExtentSparkReporter;
+import com.ahinsa.toolshop.utils.BrowserDiagnostics;
+import java.util.List;
+import org.openqa.selenium.WebDriver;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -35,8 +39,12 @@ public final class ExtentReportListener implements ITestListener, ISuiteListener
 
     @Override
     public void onTestStart(ITestResult result) {
-        String testName = result.getTestClass().getName() + "." + result.getName();
-        CURRENT_TEST.set(extentReports.createTest(testName));
+        String testName = result.getTestClass().getRealClass().getSimpleName() + "." + result.getName();
+        // Data-driven rows get their own label (LoginData.toString), e.g. "[LOGIN-004: Email empty]".
+        if (result.getParameters().length > 0) {
+            testName += " " + java.util.Arrays.toString(result.getParameters());
+        }
+        CURRENT_TEST.set(extentReports.createTest(testName, result.getMethod().getDescription()));
     }
 
     @Override
@@ -62,6 +70,7 @@ public final class ExtentReportListener implements ITestListener, ISuiteListener
             } catch (IOException | WebDriverException exception) {
                 test.warning("Unable to capture failure screenshot: " + exception.getMessage());
             }
+            attachBrowserDiagnostics(test, result.getName());
         }
         CURRENT_TEST.remove();
     }
@@ -76,6 +85,21 @@ public final class ExtentReportListener implements ITestListener, ISuiteListener
     @Override
     public void onFinish(ISuite suite) {
         extentReports.flush();
+    }
+
+    /** Adds console errors and failed API calls to the report, and prints them for CI logs. */
+    private void attachBrowserDiagnostics(ExtentTest test, String testName) {
+        try {
+            WebDriver driver = DriverFactory.getDriver();
+            List<String> failedRequests = BrowserDiagnostics.failedRequests(driver);
+            List<String> consoleErrors = BrowserDiagnostics.consoleErrors(driver);
+            String diagnostics = "Failed requests (HTTP 400+): " + (failedRequests.isEmpty() ? "none" : failedRequests)
+                    + "\nBrowser console (warnings/errors): " + (consoleErrors.isEmpty() ? "none" : consoleErrors);
+            test.info(MarkupHelper.createCodeBlock(diagnostics));
+            System.out.println("[DIAGNOSTICS] " + testName + "\n" + diagnostics);
+        } catch (WebDriverException | IllegalStateException exception) {
+            test.warning("Unable to collect browser diagnostics: " + exception.getMessage());
+        }
     }
 
     private ExtentTest currentTest() {

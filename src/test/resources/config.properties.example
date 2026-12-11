@@ -1,3 +1,8 @@
 base.url=https://practicesoftwaretesting.com
 api.base.url=https://api.practicesoftwaretesting.com
 browser=chrome
+
+# Test account. Fill in locally; config.properties is git-ignored.
+# In CI, set CUSTOMER_EMAIL and CUSTOMER_PASSWORD as secrets instead.
+customer.email=
+customer.password=

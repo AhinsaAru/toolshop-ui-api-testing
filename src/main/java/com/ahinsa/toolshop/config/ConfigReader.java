@@ -2,9 +2,10 @@ package com.ahinsa.toolshop.config;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Locale;
 import java.util.Properties;
 
-/** Reads non-secret application settings. */
+/** Reads settings from system properties, environment variables or config.properties, in that order. */
 public final class ConfigReader {
     private static final String CONFIG_FILE = "/config.properties";
 
@@ -21,15 +22,29 @@ public final class ConfigReader {
         }
     }
 
+    /**
+     * Returns a setting. A system property (-Dcustomer.password=...) wins, then an environment
+     * variable (CUSTOMER_PASSWORD), then config.properties. This lets CI inject secrets without a file.
+     */
     public String getRequiredProperty(String key) {
         if (key == null || key.isBlank()) {
             throw new IllegalArgumentException("Configuration property key must not be blank.");
         }
 
-        String value = properties.getProperty(key);
-        if (value == null || value.isBlank()) {
+        String value = System.getProperty(key);
+        if (isBlank(value)) {
+            value = System.getenv(key.toUpperCase(Locale.ROOT).replace('.', '_'));
+        }
+        if (isBlank(value)) {
+            value = properties.getProperty(key);
+        }
+        if (isBlank(value)) {
             throw new IllegalArgumentException("Missing required configuration property: " + key);
         }
         return value.trim();
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 }

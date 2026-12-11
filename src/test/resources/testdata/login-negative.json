@@ -1,0 +1,65 @@
+[
+  {
+    "testCaseId": "LOGIN-002",
+    "description": "Registered email with wrong password",
+    "email": "{registered}",
+    "password": "wrongpass1",
+    "expectedLoginError": "Invalid email or password",
+    "expectedEmailError": null,
+    "expectedPasswordError": null
+  },
+  {
+    "testCaseId": "LOGIN-003",
+    "description": "Unregistered email",
+    "email": "no.account.qa.portfolio@example.com",
+    "password": "SomePass1!",
+    "expectedLoginError": "Invalid email or password",
+    "expectedEmailError": null,
+    "expectedPasswordError": null
+  },
+  {
+    "testCaseId": "LOGIN-004",
+    "description": "Both fields empty",
+    "email": "",
+    "password": "",
+    "expectedLoginError": null,
+    "expectedEmailError": "Email is required",
+    "expectedPasswordError": "Password is required"
+  },
+  {
+    "testCaseId": "LOGIN-004",
+    "description": "Email empty",
+    "email": "",
+    "password": "AnyPass1!",
+    "expectedLoginError": null,
+    "expectedEmailError": "Email is required",
+    "expectedPasswordError": null
+  },
+  {
+    "testCaseId": "LOGIN-004",
+    "description": "Password empty",
+    "email": "someone@example.com",
+    "password": "",
+    "expectedLoginError": null,
+    "expectedEmailError": null,
+    "expectedPasswordError": "Password is required"
+  },
+  {
+    "testCaseId": "LOGIN-005",
+    "description": "Email without @ sign",
+    "email": "customer.example.com",
+    "password": "AnyPass1!",
+    "expectedLoginError": null,
+    "expectedEmailError": "Email format is invalid",
+    "expectedPasswordError": null
+  },
+  {
+    "testCaseId": "LOGIN-005",
+    "description": "Email without domain",
+    "email": "customer@",
+    "password": "AnyPass1!",
+    "expectedLoginError": null,
+    "expectedEmailError": "Email format is invalid",
+    "expectedPasswordError": null
+  }
+]

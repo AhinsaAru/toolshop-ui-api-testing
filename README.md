@@ -140,6 +140,7 @@ cp src/test/resources/config.properties.example src/test/resources/config.proper
 | `base.url` | `https://practicesoftwaretesting.com` | Web UI under test |
 | `api.base.url` | `https://api.practicesoftwaretesting.com` | REST API under test |
 | `browser` | `chrome` or `edge` | Default browser when the suite does not set one |
+| `customer.email` / `customer.password` | demo test account | Reserved for tests that need the seeded demo account. Login tests register their own throwaway account through the API instead. Can also be set with `-Dcustomer.password=...` or the `CUSTOMER_PASSWORD` environment variable. |
 
 ### Run
 
@@ -155,6 +156,7 @@ mvn test -Dsurefire.suiteXmlFiles=testng/api.xml            # API + contract tes
 
 - **ExtentReports:** `ExtentReports/TestReport.html`
 - **Failure screenshots:** `screenshots/`. They are linked inside the report with relative paths, so the report still works after it is downloaded from CI.
+- **Failure diagnostics:** every failed UI test also gets the browser console errors and any API calls that returned HTTP 400+, in the report and in the Maven output, to tell a test bug from a site problem.
 
 <!-- Add report screenshots here after real runs, e.g. ![Extent report](docs/images/extent-report.png) -->
 
@@ -170,9 +172,9 @@ Tests run sequentially to keep load on the public demo site low.
 | 2 | Test cases | ✅ Done |
 | 3 | Defect reports | ✅ Done (12 reports) |
 | 4 | Framework skeleton | ✅ Done |
-| 5 | UI core (config, driver, BasePage, reporting, smoke test) | 🔄 In progress |
-| 6 | Page objects and UI tests | ⏳ Planned |
-| 7 | Data-driven and cross-browser (Chrome, Edge) | ⏳ Planned |
+| 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
+| 6 | Page objects and UI tests | 🔄 In progress: batches 1–3 done (login, search and filters, product details and cart) |
+| 7 | Data-driven and cross-browser (Chrome, Edge) | 🔄 Started: login negatives read from JSON |
 | 8 | Postman + Newman | ⏳ Planned |
 | 9 | API framework + Swagger/OpenAPI contract tests | ⏳ Planned |
 | 10 | GitHub Actions CI | ⏳ Planned |
