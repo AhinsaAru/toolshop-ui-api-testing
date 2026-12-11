@@ -53,7 +53,12 @@ public final class ExtentReportListener implements ITestListener, ISuiteListener
         if (BaseUiTest.class.isAssignableFrom(result.getTestClass().getRealClass())) {
             try {
                 Path screenshot = ScreenshotUtil.capture(DriverFactory.getDriver(), result.getName());
-                test.addScreenCaptureFromPath(screenshot.toAbsolutePath().toString());
+                // Relative to the report folder so the image still loads after the report is moved or downloaded from CI.
+                String relativePath = REPORT_DIRECTORY.toAbsolutePath()
+                        .relativize(screenshot.toAbsolutePath())
+                        .toString()
+                        .replace('\\', '/');
+                test.addScreenCaptureFromPath(relativePath);
             } catch (IOException | WebDriverException exception) {
                 test.warning("Unable to capture failure screenshot: " + exception.getMessage());
             }
