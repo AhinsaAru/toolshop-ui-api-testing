@@ -4,7 +4,6 @@ import com.ahinsa.toolshop.base.BaseUiTest;
 import com.ahinsa.toolshop.config.ConfigReader;
 import com.ahinsa.toolshop.pages.HomePage;
 import com.ahinsa.toolshop.pages.ProductDetailsPage;
-import com.ahinsa.toolshop.pages.components.ProductCardComponent;
 import java.math.BigDecimal;
 import java.util.Map;
 import org.testng.Assert;
