@@ -1,0 +1,11 @@
+/target/
+/test-output/
+/ExtentReports/
+/screenshots/
+/.idea/
+/.vscode/
+/.playwright-mcp/
+*.iml
+src/test/resources/config.properties
+Thumbs.db
+.DS_Store

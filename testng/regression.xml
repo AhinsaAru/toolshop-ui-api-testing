@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Regression">
+  <test name="UI Regression">
+    <classes>
+      <class name="com.ahinsa.toolshop.ui.LoginTests"/>
+      <class name="com.ahinsa.toolshop.ui.RegistrationTests"/>
+      <class name="com.ahinsa.toolshop.ui.SearchAndFilterTests"/>
+      <class name="com.ahinsa.toolshop.ui.ProductDetailsTests"/>
+      <class name="com.ahinsa.toolshop.ui.CartTests"/>
+      <class name="com.ahinsa.toolshop.ui.CheckoutTests"/>
+      <class name="com.ahinsa.toolshop.ui.AccountTests"/>
+    </classes>
+  </test>
+</suite>
