@@ -1,0 +1,29 @@
+# Bug reports – Toolshop v5.0 with bugs
+
+Defects found on https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Every report has steps, expected vs actual results, severity, priority and a screenshot, ready to copy into Jira.
+
+| # | Report | Area | Severity | Priority |
+|---|---|---|---|---|
+| 1 | [Sort options apply the opposite order](sort-order-reversed.md) | Search and filters | Medium | High |
+| 2 | [Quantity "+" button does not increase the quantity](quantity-increase-no-effect.md) | Product details | Medium | High |
+| 3 | [Cart line total always shows $00.00](cart-line-total-zero.md) | Cart | Medium | High |
+| 4 | ["Home" navigation link opens the Contact page](home-link-opens-contact.md) | Navigation | Medium | Medium |
+| 5 | [Categories menu item "Chainsaws" opens a 404 page](categories-menu-chainsaws-404.md) | Navigation | Medium | Medium |
+| 6 | [Categories menu shows an "UNDEFINED" item](categories-menu-undefined.md) | Navigation | Low | Medium |
+| 7 | [Empty login form shows a generic error](login-empty-fields-generic-error.md) | Login | Low | Low |
+| 8 | [Brand filter shows placeholder names](brand-filter-placeholder-names.md) | Search and filters | Low | Low |
+| 9 | [Logo, search icon and a product image fail to load](broken-images.md) | Home page | Low | Low |
+| 10 | [Search button label typo "Serch"](search-button-typo.md) | Home page | Low | Low |
+| 11 | [Sort heading typo "Sorth"](sort-heading-typo.md) | Home page | Low | Low |
+| 12 | [Contact navigation label typo "Contakt"](contact-navigation-typo.md) | Navigation | Low | Low |
+
+**Severity** is the impact on the user. **Priority** is a suggested fix order. Both are subject to team triage.
+
+## Checked and not reported
+
+These looked wrong at first but did not hold up on a careful recheck:
+
+- **Eco-friendly filter has no effect.** All 9 products on page 1 are already eco-friendly, so an unchanged list is correct.
+- **Valid login rejected.** It failed once, then worked in a fresh session, and the API accepted the same credentials (HTTP 200). Not reproducible.
+- **"Oeps, something went wrong." after Add to cart.** Seen once, then not again in later attempts. Not reproducible yet; watch for it during manual testing.
+- **Pagination missing.** Pagination is present ("Previous 1 2 3 Next").

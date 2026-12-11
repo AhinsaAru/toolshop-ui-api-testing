@@ -31,7 +31,7 @@ validation, Postman/Newman collections, and GitHub Actions CI.
 Manual testing so far:
 
 - **44** designed test cases across 9 modules, **18** of them marked as automation candidates ([test-cases.csv](docs/test-cases.csv)).
-- **2** defect reports from the deliberately buggy version ([bug-reports/](docs/bug-reports/)).
+- **12** defect reports from the deliberately buggy version, each with steps, expected vs actual results and a screenshot ([bug-reports/](docs/bug-reports/README.md)).
 
 ---
 
@@ -168,7 +168,7 @@ Tests run sequentially to keep load on the public demo site low.
 |---|---|---|
 | 1 | Test plan | ✅ Done |
 | 2 | Test cases | ✅ Done |
-| 3 | Defect reports | ✅ Done (2 reports) |
+| 3 | Defect reports | ✅ Done (12 reports) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | 🔄 In progress |
 | 6 | Page objects and UI tests | ⏳ Planned |
