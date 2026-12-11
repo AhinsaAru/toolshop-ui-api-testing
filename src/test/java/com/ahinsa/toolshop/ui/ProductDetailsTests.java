@@ -25,7 +25,7 @@ public class ProductDetailsTests extends BaseUiTest {
         BigDecimal catalogPrice = homePage.getProductCards().stream()
                 .filter(card -> card.getName().equals(PRODUCT))
                 .findFirst()
-                .map(ProductCardComponent::getPrice)
+                .map(card -> card.getPrice())
                 .orElseThrow(() -> new AssertionError("Catalog should list '" + PRODUCT + "'."));
 
         ProductDetailsPage details = homePage.openProduct(PRODUCT);

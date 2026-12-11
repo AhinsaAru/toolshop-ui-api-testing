@@ -45,7 +45,7 @@ public class SearchAndFilterTests extends BaseUiTest {
 
         Assert.assertFalse(results.isEmpty(), "Filtering by '" + category + "' should return at least one product.");
         // Names are not proof (e.g. "Bolt Cutters" is in Pliers), so check each product's category badge.
-        List<String> detailUrls = results.stream().map(ProductCardComponent::getDetailsUrl).toList();
+        List<String> detailUrls = results.stream().map(card -> card.getDetailsUrl()).toList();
         for (String url : detailUrls) {
             ProductDetailsPage details = new ProductDetailsPage().open(url);
             Assert.assertEquals(details.getCategory(), category,
