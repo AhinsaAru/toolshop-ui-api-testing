@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 <suite name="Smoke">
+  <listeners>
+    <listener class-name="com.ahinsa.toolshop.listeners.ExtentReportListener"/>
+  </listeners>
   <test name="Smoke UI">
     <classes>
+      <class name="com.ahinsa.toolshop.ui.HomePageSmokeTests"/>
       <class name="com.ahinsa.toolshop.ui.LoginTests"/>
       <class name="com.ahinsa.toolshop.ui.SearchAndFilterTests"/>
     </classes>
