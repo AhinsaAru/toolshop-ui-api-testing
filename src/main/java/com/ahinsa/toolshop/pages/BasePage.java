@@ -143,8 +143,13 @@ public abstract class BasePage {
     protected String performAndGetNewToast(Runnable action) {
         List<WebElement> toastsBefore = driver.findElements(TOAST_MESSAGE);
         action.run();
-        // A toast flies in from transparent; Selenium reports "" for its text until it is visible.
-        return waitUntil(webDriver -> webDriver.findElements(TOAST_MESSAGE).stream()
+        // A toast follows a server round trip (e.g. create cart, then add item), so it gets the
+        // page-load timeout: once the item was added (badge = 1) but the toast came after 10 s.
+        // It flies in from transparent; Selenium reports "" for its text until it is visible.
+        return new WebDriverWait(driver, PAGE_LOAD_TIMEOUT)
+                .ignoring(StaleElementReferenceException.class)
+                .withMessage("a new notification (toast) to appear")
+                .until(webDriver -> webDriver.findElements(TOAST_MESSAGE).stream()
                 .filter(toast -> !toastsBefore.contains(toast))
                 .filter(toast -> toast.isDisplayed())
                 .map(toast -> toast.getText().trim())

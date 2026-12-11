@@ -1,5 +1,6 @@
 package com.ahinsa.toolshop.pages;
 
+import com.ahinsa.toolshop.pages.checkout.SignInStep;
 import java.math.BigDecimal;
 import java.util.List;
 import org.openqa.selenium.By;
@@ -12,6 +13,10 @@ public class CartPage extends BasePage {
     private static final By UNIT_PRICE = By.cssSelector("[data-test='product-price']");
     private static final By LINE_TOTAL = By.cssSelector("[data-test='line-price']");
     private static final By CART_TOTAL = By.cssSelector("[data-test='cart-total']");
+    private static final By PROCEED_TO_SIGN_IN = By.cssSelector("[data-test='proceed-1']");
+    // No data-test on these two; the button class and the component tag are the most stable hooks.
+    private static final By REMOVE_BUTTON = By.cssSelector("a.btn-danger");
+    private static final By EMPTY_CART_MESSAGE = By.cssSelector("app-cart > p");
     // Relative XPath (not absolute): from a product title up to its own table row.
     private static final By ROW_OF_TITLE = By.xpath("./ancestor::tr");
     // GET .../carts/{id} (the reload), but not .../carts/{id}/product/quantity (the update itself).
@@ -60,7 +65,25 @@ public class CartPage extends BasePage {
         return this;
     }
 
-    /** The notification shown by the last changeQuantity(), e.g. "Product quantity updated.". */
+    /** Clicks the row's red "X" button and keeps the notification it shows (e.g. "Product deleted."). */
+    public CartPage removeProduct(String productName) {
+        WebElement removeButton = row(productName).findElement(REMOVE_BUTTON);
+        lastNotification = performAndGetNewToast(removeButton::click);
+        return this;
+    }
+
+    /** The text shown when the cart has no rows, e.g. "The cart is empty. Nothing to display.". */
+    public String getEmptyCartMessage() {
+        return getText(EMPTY_CART_MESSAGE);
+    }
+
+    /** Step 1 -> step 2 of the checkout wizard. */
+    public SignInStep proceedToCheckout() {
+        click(PROCEED_TO_SIGN_IN);
+        return new SignInStep();
+    }
+
+    /** The notification shown by the last changeQuantity() or removeProduct(). */
     public String getLastNotification() {
         return lastNotification;
     }

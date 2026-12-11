@@ -1,5 +1,6 @@
 package com.ahinsa.toolshop.data;
 
+import com.ahinsa.toolshop.data.models.Address;
 import com.ahinsa.toolshop.data.models.User;
 import java.util.UUID;
 
@@ -20,5 +21,10 @@ public final class TestDataFactory {
                 "Tester",
                 "toolshop.qa." + uniqueId + "@example.com",
                 "Qa$" + uniqueId + "Zz9");
+    }
+
+    /** A clearly fictional address; no real person's data is used. */
+    public static Address newAddress() {
+        return new Address("NL", "1234AB", "12", "Test Street", "Test City", "Test State");
     }
 }

@@ -173,7 +173,7 @@ Tests run sequentially to keep load on the public demo site low.
 | 3 | Defect reports | ✅ Done (12 reports) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
-| 6 | Page objects and UI tests | 🔄 In progress: batches 1–3 done (login, search and filters, product details and cart) |
+| 6 | Page objects and UI tests | ✅ Done: batches 1–4 (login, search and filters, product details, cart, guest checkout, account profile) |
 | 7 | Data-driven and cross-browser (Chrome, Edge) | 🔄 Started: login negatives read from JSON |
 | 8 | Postman + Newman | ⏳ Planned |
 | 9 | API framework + Swagger/OpenAPI contract tests | ⏳ Planned |

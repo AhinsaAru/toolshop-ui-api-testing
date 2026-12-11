@@ -59,4 +59,20 @@ public class CartTests extends BaseUiTest {
         Assert.assertEquals(cart.getLineTotal(PRODUCT), expectedTotal, "Line total should be unit price x quantity.");
         Assert.assertEquals(cart.getCartTotal(), expectedTotal, "Cart total should equal the only line total.");
     }
+
+    @Test(description = "CART-003: Remove a product and verify the empty state")
+    public void removingTheOnlyProductEmptiesTheCart() {
+        CartPage cart = new HomePage()
+                .open(config.getRequiredProperty("base.url"))
+                .openProduct(PRODUCT)
+                .addToCart()
+                .header()
+                .openCart();
+
+        cart.removeProduct(PRODUCT);
+
+        Assert.assertEquals(cart.getLastNotification(), "Product deleted.", "Removing should be confirmed.");
+        Assert.assertEquals(cart.getEmptyCartMessage(), "The cart is empty. Nothing to display.",
+                "An empty cart should say so.");
+    }
 }
