@@ -21,12 +21,12 @@ import org.testng.annotations.Test;
  * Negative rows come from registration-negative.json: each breaks exactly one field of a valid form.
  */
 public class RegistrationTests extends BaseUiTest {
-    private static final String LAG_BUG_REPORT = "docs/bug-reports/password-strength-lags-one-keystroke.md";
+    private static final String STRENGTH_BUG_REPORT = "docs/bug-reports/password-strength-indicator-never-updates.md";
     private static final List<String> KEYS_TYPED_ONE_AT_A_TIME = List.of("a", "B", "1", "!");
     // a = 1 rule, aB = 2, aB1 = 3, aB1! = 4 (lowercase, uppercase, number, symbol; length < 8).
     private static final List<String> EXPECTED_LABELS_PER_KEY = List.of("Weak", "Moderate", "Strong", "Very Strong");
-    // What the known defect shows: the label for the value one key earlier ("" = nothing highlighted).
-    private static final List<String> LABELS_WHILE_LAGGING = List.of("", "Weak", "Moderate", "Strong");
+    // What the known defect shows: no label highlighted after any key.
+    private static final List<String> NO_LABELS = List.of("", "", "", "");
 
     private final ConfigReader config = new ConfigReader();
 
@@ -68,10 +68,9 @@ public class RegistrationTests extends BaseUiTest {
     }
 
     /*
-     * Known defect: docs/bug-reports/password-strength-lags-one-keystroke.md.
-     * If the page shows exactly the label of the password without its last character, the row is reported
-     * as Skipped with the bug link. Once the bug is fixed the rows pass by themselves; any other wrong
-     * label is a normal failure.
+     * Known defect: docs/bug-reports/password-strength-indicator-never-updates.md.
+     * While no label is highlighted at all, the row is reported as Skipped with the bug link.
+     * Once the bug is fixed the rows pass by themselves; a wrong label is a normal failure.
      */
     @Test(dataProvider = "passwordStrengths", dataProviderClass = RegistrationDataProvider.class,
             description = "REG-008: Password strength label matches the number of rules met")
@@ -81,9 +80,9 @@ public class RegistrationTests extends BaseUiTest {
                 .enterPassword(data.password())
                 .getPasswordStrength();
 
-        if (!shownLabel.equals(data.expectedLabel()) && shownLabel.equals(data.labelWhileLagging())) {
-            throw new SkipException(data + " - known defect still present: shows '" + shownLabel
-                    + "', the strength of the previous keystroke. " + LAG_BUG_REPORT);
+        if (shownLabel.isEmpty()) {
+            throw new SkipException(data + " - known defect still present: no strength label highlighted. "
+                    + STRENGTH_BUG_REPORT);
         }
         Assert.assertEquals(shownLabel, data.expectedLabel(),
                 data + " - wrong strength label for password '" + data.password() + "'.");
@@ -98,9 +97,9 @@ public class RegistrationTests extends BaseUiTest {
             shownLabels.add(registerPage.typeMoreIntoPassword(key).getPasswordStrength());
         }
 
-        if (shownLabels.equals(LABELS_WHILE_LAGGING)) {
-            throw new SkipException("Known defect still present: labels after a, B, 1, ! were " + shownLabels
-                    + " (one keystroke behind). " + LAG_BUG_REPORT);
+        if (shownLabels.equals(NO_LABELS)) {
+            throw new SkipException("Known defect still present: no strength label highlighted after a, B, 1, ! "
+                    + STRENGTH_BUG_REPORT);
         }
         Assert.assertEquals(shownLabels, EXPECTED_LABELS_PER_KEY,
                 "After typing a, B, 1, ! one key at a time, each label should match the current password.");

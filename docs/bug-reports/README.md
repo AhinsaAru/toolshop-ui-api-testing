@@ -18,7 +18,7 @@ Defects found on https://with-bugs.practicesoftwaretesting.com, each compared ag
 | 12 | [Contact navigation label typo "Contakt"](contact-navigation-typo.md) | Navigation | Low | Low |
 | 13 | [Google sign-in shows raw "Duplicate Entry" for an already-registered email](google-signin-duplicate-entry.md) (standard site) | Login | Medium | Medium |
 | 14 | [Forgot Password shows raw text "page.forgot-password.confirm"](forgot-password-raw-translation-key.md) (standard site) | Login | Medium | Medium |
-| 15 | [Password strength label lags one keystroke behind](password-strength-lags-one-keystroke.md) (standard site) | Registration | Low | Medium |
+| 15 | [Password strength indicator never highlights a level](password-strength-indicator-never-updates.md) (standard site) | Registration | Low | Medium |
 | 16 | [Password strength shows "Very Strong" for a 4-character password](password-strength-ignores-minimum-length.md) (standard site) | Registration | Low | Low |
 
 **Severity** is the impact on the user. **Priority** is a suggested fix order. Both are subject to team triage.

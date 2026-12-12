@@ -1,49 +1,48 @@
-# Bug report: Password strength label lags one keystroke behind the typed password
+# Bug report: Password strength indicator never highlights a level and the bar stays empty
 
 ## Summary
 
-On the registration page, the password strength indicator (Weak / Moderate / Strong / Very Strong / Excellent) does not match the password currently in the field. It shows the strength of the password as it was one keystroke earlier.
+On the registration page, the "Password strength" indicator (Weak / Moderate / Strong / Very Strong / Excellent and a coloured bar) does not react to the password. Even with a password that meets every displayed rule, no label is highlighted and the bar stays at 0%.
 
 ## Environment
 
 - Application: Practice Software Testing - Toolshop (standard version)
 - URL: https://practicesoftwaretesting.com/auth/register
-- Browser: _<browser and version>_, Windows 11
+- Browser: _<browser and version>_, Windows 11. Also seen in an automated Chrome run (Selenium).
 - Found: 2026-12-12
 
 ## Preconditions
 
-Not logged in; registration page open.
+Not logged in; registration page freshly loaded; Register not clicked.
 
 ## Steps to reproduce
 
 1. Click in the Password field.
-2. Type `a`, then `B`, then `1`, then `!`, one character at a time, and look at the highlighted strength label after each key.
+2. Type `aB1!xyzw`.
+3. Look at the "Password strength" labels and the bar below them.
 
 ## Expected result
 
-After each key the label matches the current value. The rules count length of at least 8, a lowercase letter, an uppercase letter, a number and a symbol:
-
-| Value in field | Expected label |
-|---|---|
-| `a` | Weak |
-| `aB` | Moderate |
-| `aB1` | Strong |
-| `aB1!` | Very Strong |
+As the password is typed, the label for the current strength is highlighted and the bar fills. The page's own code defines five levels, one per rule met (at least 8 characters, lowercase, uppercase, number, symbol): `aB1!xyzw` meets all five and should show "Excellent" with a full bar.
 
 ## Actual result
 
-The label is always one keystroke behind: it shows the strength of the previous value, not the current one.
+- All four rule hints above the indicator turn green, so the page did read the password.
+- No strength label is highlighted. In the DOM, none of the five `<span>` elements has a class.
+- The bar stays empty: `<div class="fill" style="width: 0%;">`.
 
-_<Optional: fill in the label you saw after each key, e.g. "a: none, aB: Weak, ...">_
+## Notes
+
+- Automated check (REG-008/REG-009, 7 checks with 1 to 8 characters, typed whole or one key at a time): no label was highlighted in any of them.
+- An earlier manual observation of the label lagging one keystroke behind could not be reproduced: in later checks the indicator did not change at all.
 
 ## Severity and priority
 
-- Suggested severity: Low. The feedback is wrong while typing, but registration itself still works and the form validation is correct.
-- Suggested priority: Medium. The bug is visible to every new user on every keystroke. Subject to team triage.
+- Suggested severity: Low. Registration still works and the rule hints and validation are correct; only the strength feedback is missing.
+- Suggested priority: Medium. The bug affects every new user on the registration page. Subject to team triage.
 
 ## Reproducibility and evidence
 
-Reproduced _<X of Y>_ times.
+Manual: reproduced _<X of Y>_ times. Automated: 7 of 7 checks (2026-12-12).
 
-Screenshot or screen recording: _<to add>_
+![Password aB1!xyzw entered, no strength label highlighted, bar width 0%](./password-strength-indicator-never-updates.png)

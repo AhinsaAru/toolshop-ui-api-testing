@@ -31,7 +31,7 @@ The label shows "Very Strong" (4 of 5 levels). The hint list above it still says
 ## Notes
 
 - From the page's code, the indicator counts how many of five rules the password meets (length of at least 8, lowercase, uppercase, number, symbol). Length is only one of the five, so a short password that has the four character types scores 4 = "Very Strong".
-- This is a separate defect from the label lagging one keystroke behind (see password-strength-lags-one-keystroke.md).
+- This is a separate defect from the indicator not updating at all (see password-strength-indicator-never-updates.md). While that bug exists, this one cannot be seen on screen; it was observed once manually and follows from the page's code.
 
 ## Severity and priority
 
