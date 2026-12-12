@@ -3,11 +3,14 @@ package com.ahinsa.toolshop.pages;
 import com.ahinsa.toolshop.driver.DriverFactory;
 import java.time.Duration;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Function;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
+import org.openqa.selenium.NoSuchWindowException;
 import org.openqa.selenium.StaleElementReferenceException;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
@@ -202,6 +205,72 @@ public abstract class BasePage {
                     previous[0] = current;
                     return stable ? current : null;
                 });
+    }
+
+    /**
+     * Runs an action that opens a new browser window (popup), switches to that window and returns
+     * the handle of the window we came from, so the caller can switch back.
+     */
+    protected String switchToNewWindowOpenedBy(Runnable action) {
+        String originalWindow = driver.getWindowHandle();
+        Set<String> windowsBefore = driver.getWindowHandles();
+        action.run();
+        String newWindow = wait.until(webDriver -> webDriver.getWindowHandles().stream()
+                .filter(handle -> !windowsBefore.contains(handle))
+                .findFirst()
+                .orElse(null));
+        driver.switchTo().window(newWindow);
+        return originalWindow;
+    }
+
+    /** Closes the window that has focus and returns focus to the given window. */
+    protected void closeCurrentWindowAndSwitchTo(String windowHandle) {
+        driver.close();
+        driver.switchTo().window(windowHandle);
+    }
+
+    /**
+     * Waits (page-load timeout) for the URL of the focused window to contain the fragment and returns
+     * the URL. If it never does, returns the last URL instead of throwing, so the test can assert on
+     * it and the failure message shows where the browser actually ended up.
+     */
+    protected String waitForUrlToReach(String fragment) {
+        try {
+            pageLoadWait.until(ExpectedConditions.urlContains(fragment));
+        } catch (TimeoutException e) {
+            // Fall through: the caller asserts on the real URL.
+        }
+        return driver.getCurrentUrl();
+    }
+
+    /** True while the window with this handle is still open. */
+    protected boolean isWindowOpen(String windowHandle) {
+        return driver.getWindowHandles().contains(windowHandle);
+    }
+
+    /**
+     * Waits until the window has closed or its URL contains the fragment, whichever comes first.
+     * Returns true if the window closed. Used for steps a person does by hand (e.g. a Google login),
+     * so the caller chooses a long timeout.
+     */
+    protected boolean waitForWindowToCloseOrReach(String windowHandle, String urlFragment, Duration timeout) {
+        new WebDriverWait(driver, timeout)
+                .pollingEvery(Duration.ofSeconds(1))
+                .ignoring(NoSuchWindowException.class)
+                .withMessage("window to close or reach a URL containing " + urlFragment)
+                .until(webDriver -> !isWindowOpen(windowHandle)
+                        || webDriver.getCurrentUrl().contains(urlFragment));
+        return !isWindowOpen(windowHandle);
+    }
+
+    /** Waits up to the timeout for the window to close; returns true if it did. */
+    protected boolean waitForWindowToClose(String windowHandle, Duration timeout) {
+        try {
+            new WebDriverWait(driver, timeout).until(webDriver -> !isWindowOpen(windowHandle));
+            return true;
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     /** Checks presence without waiting; use only after the page has settled. */

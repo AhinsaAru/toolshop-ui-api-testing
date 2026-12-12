@@ -16,6 +16,7 @@ Defects found on https://with-bugs.practicesoftwaretesting.com, each compared ag
 | 10 | [Search button label typo "Serch"](search-button-typo.md) | Home page | Low | Low |
 | 11 | [Sort heading typo "Sorth"](sort-heading-typo.md) | Home page | Low | Low |
 | 12 | [Contact navigation label typo "Contakt"](contact-navigation-typo.md) | Navigation | Low | Low |
+| 13 | [Google sign-in shows raw "Duplicate Entry" for an already-registered email](google-signin-duplicate-entry.md) (standard site) | Login | Medium | Medium |
 
 **Severity** is the impact on the user. **Priority** is a suggested fix order. Both are subject to team triage.
 

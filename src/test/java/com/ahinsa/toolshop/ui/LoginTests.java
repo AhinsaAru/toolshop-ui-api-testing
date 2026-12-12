@@ -7,7 +7,9 @@ import com.ahinsa.toolshop.dataproviders.AuthDataProvider;
 import com.ahinsa.toolshop.dataproviders.LoginData;
 import com.ahinsa.toolshop.pages.LoginPage;
 import com.ahinsa.toolshop.pages.account.AccountPage;
+import java.time.Duration;
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 /**
@@ -56,5 +58,42 @@ public class LoginTests extends BaseUiTest {
         }
         Assert.assertTrue(loginPage.header().isSignInLinkDisplayed(),
                 data + " - user should still be signed out.");
+    }
+
+    /*
+     * Only the first step of Google sign-in is automated: the popup must open on Google's account page.
+     * Choosing an account (LOGIN-009/010) stays manual - Google blocks automated browsers.
+     */
+    @Test(description = "LOGIN-008: Sign in with Google opens Google account selection")
+    public void googleSignInOpensGoogleAccountSelection() {
+        LoginPage loginPage = new LoginPage().open(config.getRequiredProperty("base.url"));
+
+        String popupUrl = loginPage.openGoogleSignInPopupAndGetUrl();
+
+        Assert.assertTrue(popupUrl.startsWith("https://accounts.google.com/"),
+                "Sign in with Google should open Google's account page, but the popup ended at: " + popupUrl);
+        Assert.assertTrue(loginPage.header().isSignInLinkDisplayed(),
+                "Opening the Google popup must not sign the user in to Toolshop.");
+    }
+
+    /*
+     * Manual-assisted: a person types the Google email and password in the popup; the test then checks
+     * the result. It cannot run unattended (CI, headless), so it is skipped unless -Dgoogle.manual=true.
+     * Known defect: docs/bug-reports/google-signin-duplicate-entry.md - expected to FAIL until fixed.
+     */
+    @Test(description = "LOGIN-010: Google sign-in with an email already registered on Toolshop")
+    public void googleSignInWithAlreadyRegisteredEmail() {
+        if (!Boolean.getBoolean("google.manual")) {
+            throw new SkipException("Needs a person to sign in to Google: run with -Dgoogle.manual=true. "
+                    + "Known defect: docs/bug-reports/google-signin-duplicate-entry.md");
+        }
+        LoginPage loginPage = new LoginPage().open(config.getRequiredProperty("base.url"));
+
+        String popupError = loginPage.signInWithGoogleByHand(Duration.ofMinutes(3));
+
+        Assert.assertEquals(popupError, "",
+                "Google sign-in should complete, but the popup stayed open and showed: " + popupError);
+        Assert.assertFalse(loginPage.header().getSignedInUserName().isEmpty(),
+                "After Google sign-in the header should show the signed-in user's name.");
     }
 }
