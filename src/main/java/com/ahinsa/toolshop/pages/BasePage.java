@@ -282,6 +282,26 @@ public abstract class BasePage {
         }
     }
 
+    /**
+     * Like waitForStableText, but for an element that may legitimately be absent: absent counts as "".
+     * Returns once two polls 300 ms apart read the same text.
+     */
+    protected String waitForStableTextOrEmpty(By locator) {
+        String[] previous = {null};
+        return new WebDriverWait(driver, WAIT_TIMEOUT)
+                .pollingEvery(Duration.ofMillis(300))
+                .ignoring(StaleElementReferenceException.class)
+                .until(webDriver -> {
+                    String current = webDriver.findElements(locator).stream()
+                            .map(element -> element.getText().trim())
+                            .findFirst()
+                            .orElse("");
+                    boolean stable = current.equals(previous[0]);
+                    previous[0] = current;
+                    return stable ? current : null;
+                });
+    }
+
     /** Checks presence without waiting; use only after the page has settled. */
     protected boolean isDisplayedNow(By locator) {
         return driver.findElements(locator).stream().anyMatch(element -> element.isDisplayed());

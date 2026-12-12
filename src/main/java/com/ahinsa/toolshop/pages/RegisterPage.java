@@ -19,6 +19,9 @@ public class RegisterPage extends BasePage {
     private static final Map<RegistrationField, By> ERRORS = new EnumMap<>(RegistrationField.class);
     private static final By REGISTER_BUTTON = By.cssSelector("[data-test='register-submit']");
     private static final By ANY_ERROR = By.cssSelector("form [data-test$='-error']");
+    // From the page's Angular template: five labels (Weak .. Excellent); the current one gets class "active".
+    // No data-test attribute exists, so CSS classes are used.
+    private static final By ACTIVE_STRENGTH_LABEL = By.cssSelector(".password-strength .strength-labels span.active");
 
     static {
         locate(RegistrationField.FIRST_NAME, "first-name");
@@ -69,6 +72,23 @@ public class RegisterPage extends BasePage {
             }
         }
         return this;
+    }
+
+    /** Replaces the password field's value with the given text. */
+    public RegisterPage enterPassword(String password) {
+        enterText(INPUTS.get(RegistrationField.PASSWORD), password);
+        return this;
+    }
+
+    /** Types extra keys at the end of the password field, as a user typing one key at a time. */
+    public RegisterPage typeMoreIntoPassword(String keys) {
+        waitForClickable(INPUTS.get(RegistrationField.PASSWORD)).sendKeys(keys);
+        return this;
+    }
+
+    /** The highlighted strength label (e.g. "Moderate"), or "" when no label is highlighted. */
+    public String getPasswordStrength() {
+        return waitForStableTextOrEmpty(ACTIVE_STRENGTH_LABEL);
     }
 
     /** A valid form navigates to the login page, so it returns the next page. */
