@@ -17,6 +17,9 @@ Defects found on https://with-bugs.practicesoftwaretesting.com, each compared ag
 | 11 | [Sort heading typo "Sorth"](sort-heading-typo.md) | Home page | Low | Low |
 | 12 | [Contact navigation label typo "Contakt"](contact-navigation-typo.md) | Navigation | Low | Low |
 | 13 | [Google sign-in shows raw "Duplicate Entry" for an already-registered email](google-signin-duplicate-entry.md) (standard site) | Login | Medium | Medium |
+| 14 | [Forgot Password shows raw text "page.forgot-password.confirm"](forgot-password-raw-translation-key.md) (standard site) | Login | Medium | Medium |
+| 15 | [Password strength label lags one keystroke behind](password-strength-lags-one-keystroke.md) (standard site) | Registration | Low | Medium |
+| 16 | [Password strength shows "Very Strong" for a 4-character password](password-strength-ignores-minimum-length.md) (standard site) | Registration | Low | Low |
 
 **Severity** is the impact on the user. **Priority** is a suggested fix order. Both are subject to team triage.
 
@@ -28,3 +31,4 @@ These looked wrong at first but did not hold up on a careful recheck:
 - **Valid login rejected.** It failed once, then worked in a fresh session, and the API accepted the same credentials (HTTP 200). Not reproducible.
 - **"Oeps, something went wrong." after Add to cart.** Seen once, then not again in later attempts. Not reproducible yet; watch for it during manual testing.
 - **Pagination missing.** Pagination is present ("Previous 1 2 3 Next").
+- **Registration address lookup fills a "wrong" address, the same one for every house number.** The API spec says `GET /postcode-lookup` uses a faker driver by default, so the addresses are generated test data. Three calls showed the street, city and state depend only on the postcode (1234AB with house number 12 or 99 gives the same street; 5678CD gives a different one), the same way real postcode lookups work. Working as designed.

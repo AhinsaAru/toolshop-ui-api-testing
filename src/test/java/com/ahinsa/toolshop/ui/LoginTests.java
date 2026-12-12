@@ -17,6 +17,13 @@ import org.testng.annotations.Test;
  * Tests that touch a real account use registerThrowawayCustomer() from BaseUiTest (hybrid setup).
  */
 public class LoginTests extends BaseUiTest {
+    // Documented demo behaviour (Swagger, POST /users/forgot-password): the reset sets this password.
+    // It is public, not a secret, so it may live in code.
+    private static final String RESET_PASSWORD = "welcome02";
+    private static final String KNOWN_FORGOT_PASSWORD_DEFECT_TEXT = "page.forgot-password.confirm";
+    // Lower-case words joined by dots, e.g. "page.forgot-password.confirm": a key, not a sentence.
+    private static final String TRANSLATION_KEY_PATTERN = "[a-z0-9_-]+(\\.[a-z0-9_-]+)+";
+
     private final ConfigReader config = new ConfigReader();
 
     @Test(description = "LOGIN-001: Sign in with valid account credentials")
@@ -95,5 +102,52 @@ public class LoginTests extends BaseUiTest {
                 "Google sign-in should complete, but the popup stayed open and showed: " + popupError);
         Assert.assertFalse(loginPage.header().getSignedInUserName().isEmpty(),
                 "After Google sign-in the header should show the signed-in user's name.");
+    }
+
+    /*
+     * Known defect: docs/bug-reports/forgot-password-raw-translation-key.md.
+     * While the page still shows exactly that raw key, the test is reported as Skipped with the bug link.
+     * Once the bug is fixed the check passes by itself; any other wrong message is a normal failure.
+     */
+    @Test(description = "LOGIN-012: Forgot Password with a registered email shows a readable confirmation")
+    public void forgotPasswordShowsReadableConfirmation() {
+        User user = registerThrowawayCustomer();
+
+        String message = new LoginPage()
+                .open(config.getRequiredProperty("base.url"))
+                .openForgotPassword()
+                .requestNewPassword(user.email())
+                .getConfirmationMessage();
+
+        if (message.equals(KNOWN_FORGOT_PASSWORD_DEFECT_TEXT)) {
+            throw new SkipException("Known defect still present (page shows '" + message + "'): "
+                    + "docs/bug-reports/forgot-password-raw-translation-key.md");
+        }
+        Assert.assertFalse(message.isEmpty(), "The confirmation message should not be empty.");
+        Assert.assertFalse(message.matches(TRANSLATION_KEY_PATTERN),
+                "The confirmation should be readable text, not a translation key, but was: " + message);
+    }
+
+    @Test(description = "LOGIN-013: Forgot Password replaces the old password with welcome02")
+    public void forgotPasswordReplacesOldPassword() {
+        User user = registerThrowawayCustomer();
+        String baseUrl = config.getRequiredProperty("base.url");
+        new LoginPage()
+                .open(baseUrl)
+                .openForgotPassword()
+                .requestNewPassword(user.email())
+                .getConfirmationMessage(); // waits until the server has processed the reset
+
+        LoginPage loginWithOldPassword = new LoginPage()
+                .open(baseUrl)
+                .attemptLoginWith(user.email(), user.password());
+        Assert.assertEquals(loginWithOldPassword.getLoginError(), "Invalid email or password",
+                "After a password reset the old password should be rejected.");
+
+        AccountPage accountPage = new LoginPage()
+                .open(baseUrl)
+                .loginAs(user.email(), RESET_PASSWORD);
+        Assert.assertEquals(accountPage.getPageTitle(), "My account",
+                "After a password reset the user should be able to log in with " + RESET_PASSWORD + ".");
     }
 }

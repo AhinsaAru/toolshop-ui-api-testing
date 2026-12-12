@@ -13,6 +13,7 @@ public class LoginPage extends BasePage {
     private static final By LOGIN_ERROR = By.cssSelector("[data-test='login-error']");
     private static final By EMAIL_ERROR = By.cssSelector("[data-test='email-error']");
     private static final By PASSWORD_ERROR = By.cssSelector("[data-test='password-error']");
+    private static final By FORGOT_PASSWORD_LINK = By.cssSelector("[data-test='forgot-password-link']");
     // The button has no data-test or id attribute, so its CSS class is the most stable locator.
     private static final By GOOGLE_SIGN_IN_BUTTON = By.cssSelector("button.google-sign-in-button");
     private static final String GOOGLE_ACCOUNTS_URL = "accounts.google.com";
@@ -77,6 +78,12 @@ public class LoginPage extends BasePage {
                 driver.switchTo().window(loginWindow);
             }
         }
+    }
+
+    /** Follows the "Forgot your Password?" link, which navigates to the next page. */
+    public ForgotPasswordPage openForgotPassword() {
+        click(FORGOT_PASSWORD_LINK);
+        return new ForgotPasswordPage().waitUntilLoaded();
     }
 
     public String getLoginError() {
