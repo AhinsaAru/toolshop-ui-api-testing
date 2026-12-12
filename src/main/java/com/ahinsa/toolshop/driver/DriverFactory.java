@@ -1,6 +1,9 @@
 package com.ahinsa.toolshop.driver;
 
+import java.util.logging.Level;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.logging.LogType;
+import org.openqa.selenium.logging.LoggingPreferences;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.edge.EdgeDriver;
@@ -21,9 +24,21 @@ public final class DriverFactory {
             throw new IllegalStateException("A WebDriver is already active on this thread.");
         }
 
+        // Keep browser console warnings/errors so a failing test can report them (see BrowserDiagnostics).
+        LoggingPreferences logging = new LoggingPreferences();
+        logging.enable(LogType.BROWSER, Level.WARNING);
+
         WebDriver driver = switch (browserType) {
-            case CHROME -> new ChromeDriver(new ChromeOptions());
-            case EDGE -> new EdgeDriver(new EdgeOptions());
+            case CHROME -> {
+                ChromeOptions options = new ChromeOptions();
+                options.setCapability("goog:loggingPrefs", logging);
+                yield new ChromeDriver(options);
+            }
+            case EDGE -> {
+                EdgeOptions options = new EdgeOptions();
+                options.setCapability("ms:loggingPrefs", logging);
+                yield new EdgeDriver(options);
+            }
         };
         DRIVER.set(driver);
         return driver;
