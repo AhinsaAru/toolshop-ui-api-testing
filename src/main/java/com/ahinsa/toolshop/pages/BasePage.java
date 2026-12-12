@@ -8,10 +8,10 @@ import java.util.function.Function;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
-import org.openqa.selenium.NoSuchWindowException;
 import org.openqa.selenium.StaleElementReferenceException;
 import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebDriverException;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
@@ -256,10 +256,19 @@ public abstract class BasePage {
     protected boolean waitForWindowToCloseOrReach(String windowHandle, String urlFragment, Duration timeout) {
         new WebDriverWait(driver, timeout)
                 .pollingEvery(Duration.ofSeconds(1))
-                .ignoring(NoSuchWindowException.class)
                 .withMessage("window to close or reach a URL containing " + urlFragment)
-                .until(webDriver -> !isWindowOpen(windowHandle)
-                        || webDriver.getCurrentUrl().contains(urlFragment));
+                .until(webDriver -> {
+                    if (!isWindowOpen(windowHandle)) {
+                        return true;
+                    }
+                    try {
+                        return webDriver.getCurrentUrl().contains(urlFragment);
+                    } catch (WebDriverException e) {
+                        // While the popup is navigating between sites (Google -> Toolshop) or closing,
+                        // the browser may not answer ("did not respond to getCurrentUrl"); poll again.
+                        return false;
+                    }
+                });
         return !isWindowOpen(windowHandle);
     }
 
