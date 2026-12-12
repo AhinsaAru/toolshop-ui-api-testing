@@ -1,6 +1,6 @@
-# Bug reports – Toolshop v5.0 with bugs
+# Bug reports – Toolshop v5.0
 
-Defects found on https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Every report has steps, expected vs actual results, severity, priority and a screenshot, ready to copy into Jira.
+Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself. Every report has steps, expected vs actual results, severity, priority and a screenshot, ready to copy into Jira.
 
 | # | Report | Area | Severity | Priority |
 |---|---|---|---|---|
