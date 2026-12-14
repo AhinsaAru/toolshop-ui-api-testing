@@ -2,6 +2,8 @@
 /test-output/
 /ExtentReports/
 /screenshots/
+/node_modules/
+/newman/
 /.idea/
 /.vscode/
 /.playwright-mcp/
