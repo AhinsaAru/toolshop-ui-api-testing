@@ -21,7 +21,7 @@ You are my QA mentor and pair programmer. This is a portfolio project for QA int
 - API: https://api.practicesoftwaretesting.com, Swagger UI at /api/documentation. The OpenAPI JSON is saved in src/test/resources/openapi/toolshop-openapi.json.
 - Test users (password welcome01): customer@practicesoftwaretesting.com, customer2@practicesoftwaretesting.com, admin@practicesoftwaretesting.com.
 - Scope: registration, login, product search and filters, product details, cart, checkout, account management (profile, invoices, favorites).
-- Stack: Java 17, Maven, Selenium WebDriver 4 (Selenium Manager, no WebDriverManager), TestNG, ExtentReports, Rest Assured, Jackson, JSON schema validator, Atlassian swagger-request-validator-restassured, Postman + Newman, Jira, GitHub Actions.
+- Stack: Java 21, Maven, Selenium WebDriver 4 (Selenium Manager, no WebDriverManager), TestNG, ExtentReports, Rest Assured, Jackson, JSON schema validator, Atlassian swagger-request-validator-restassured, Postman + Newman, Jira, GitHub Actions.
 - Base package: com.ahinsa.toolshop
 
 ## Architecture
@@ -100,6 +100,6 @@ Do one phase per session; wait for my go-ahead before the next.
 7. **Data-driven and cross-browser** – DataProviders from testdata JSON for login/registration negatives; cross-browser.xml for Chrome and Edge.
 8. **Postman** – collection from the OpenAPI import, environment with baseUrl/token, login saves token, tests for status, time, fields, and 401/404/422 negatives; Newman command.
 9. **API framework** – SpecBuilder, AuthClient (log in once, reuse token), resource clients, POJOs, request chaining (cart flow), JSON schema validation, contract tests with OpenApiValidationFilter, api-coverage.md.
-10. **CI** – GitHub Actions: Java 17, Maven cache, API tests then headless UI tests, upload ExtentReports and screenshots even on failure, secrets for credentials.
+10. **CI** – GitHub Actions: Java 21, Maven cache, API tests then headless UI tests, upload ExtentReports and screenshots even on failure, secrets for credentials.
 11. **README** – summary, real results table, tech stack, architecture, structure, how to run, CI badge, report screenshots, links to docs, what I learned. Placeholders where I have not given numbers.
 12. **Review** – review the repo like a hiring manager (weaknesses in priority order), then ask me 10 interview questions one at a time and give feedback.

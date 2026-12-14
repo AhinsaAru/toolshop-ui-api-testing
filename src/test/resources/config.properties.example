@@ -1,8 +1,8 @@
 base.url=https://practicesoftwaretesting.com
 api.base.url=https://api.practicesoftwaretesting.com
 browser=chrome
+# true runs the browser without a window (CI sets HEADLESS=true instead of editing this file).
+headless=false
 
-# Test account. Fill in locally; config.properties is git-ignored.
-# In CI, set CUSTOMER_EMAIL and CUSTOMER_PASSWORD as secrets instead.
-customer.email=
-customer.password=
+# No credentials are needed: every test registers its own throwaway account through the API.
+# Copy this file to config.properties (git-ignored) to run locally; CI copies it automatically.

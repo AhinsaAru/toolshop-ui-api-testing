@@ -44,6 +44,18 @@ public final class ConfigReader {
         return value.trim();
     }
 
+    /**
+     * Returns an optional setting, or the default when it is not set anywhere. Same lookup order as
+     * getRequiredProperty, e.g. getProperty("headless", "false") is true in CI where HEADLESS=true.
+     */
+    public String getProperty(String key, String defaultValue) {
+        try {
+            return getRequiredProperty(key);
+        } catch (IllegalArgumentException missing) {
+            return defaultValue;
+        }
+    }
+
     private static boolean isBlank(String value) {
         return value == null || value.isBlank();
     }
