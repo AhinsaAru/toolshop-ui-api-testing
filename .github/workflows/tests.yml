@@ -1,0 +1,116 @@
+name: Tests
+
+# Every push runs the suites; "Run workflow" on the Actions tab runs them on demand.
+on:
+  push:
+  workflow_dispatch:
+
+# One run per branch at a time: a newer push cancels the older run, which keeps load on the public demo site low.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  api-tests:
+    name: API tests (Rest Assured + OpenAPI contract)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java 17 with Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      # config.properties is git-ignored; the example holds only public URLs and the browser name.
+      # No credentials are needed: every test registers its own throwaway account.
+      - name: Create config from example
+        run: cp src/test/resources/config.properties.example src/test/resources/config.properties
+
+      - name: Run API suite
+        run: mvn -B --no-transfer-progress test -Dsurefire.suiteXmlFiles=testng/api.xml
+
+      - name: Upload API reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-reports
+          path: |
+            ExtentReports/
+            target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ui-tests:
+    name: UI tests (Selenium, headless Chrome)
+    # Runs after the API job, even if it failed, so both results are always reported; one job at a time keeps load low.
+    needs: api-tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HEADLESS: 'true'   # read by ConfigReader as the "headless" setting
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Java 17 with Maven cache
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Create config from example
+        run: cp src/test/resources/config.properties.example src/test/resources/config.properties
+
+      # Chrome is preinstalled on ubuntu-latest; Selenium Manager downloads the matching driver.
+      - name: Run UI regression suite
+        run: mvn -B --no-transfer-progress test -Dsurefire.suiteXmlFiles=testng/regression.xml
+
+      - name: Upload UI reports and screenshots
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ui-reports
+          path: |
+            ExtentReports/
+            screenshots/
+            target/surefire-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  postman:
+    name: Postman collection (Newman)
+    needs: ui-tests
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js with npm cache
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Install Newman (versions pinned in package-lock.json)
+        run: npm ci
+
+      - name: Run Postman collection
+        run: npm run test:postman
+
+      - name: Upload Newman reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: newman-reports
+          path: newman/
+          if-no-files-found: ignore
+          retention-days: 14

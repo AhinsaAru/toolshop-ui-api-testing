@@ -1,6 +1,6 @@
 # Toolshop UI & API Testing
 
-<!-- CI badge: add after Phase 10, e.g.
+<!-- CI badge: enable once the workflow has run on main, e.g.
 [![Tests](https://github.com/AhinsaAru/toolshop-ui-api-testing/actions/workflows/tests.yml/badge.svg)](https://github.com/AhinsaAru/toolshop-ui-api-testing/actions/workflows/tests.yml)
 -->
 
@@ -10,28 +10,32 @@ A QA portfolio project that combines manual testing with UI and API automation f
 
 It covers the full QA workflow: a test plan, designed test cases, defect reports, a
 Selenium Page Object Model framework, Rest Assured API tests with OpenAPI contract
-validation, Postman/Newman collections, and GitHub Actions CI.
+validation, a Postman collection run with Newman, and GitHub Actions CI.
 
-> **Status: work in progress.** See [Project status](#project-status) for what is finished.
+> **Status:** phases 1–9 are done; CI (phase 10) is set up and waiting for its first GitHub run. See [Project status](#project-status).
 
 ---
 
 ## Results
 
-<!-- Fill in from real runs only. -->
+Numbers are from real runs. "Skipped" tests are known defects: each one skips only while the reported symptom is still there, and runs as a normal check once the defect is fixed.
 
-| Suite | Tests | Passed | Failed | Skipped | Browser |
+| Suite | Tests | Passed | Failed | Skipped | Run on |
 |---|---|---|---|---|---|
-| Smoke (UI) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Chrome |
-| Regression (UI) | _TBD_ | _TBD_ | _TBD_ | _TBD_ | Chrome |
-| Cross-browser (UI) | 86 | 86 | 0 | 0 | Chrome, Edge |
-| API | _TBD_ | _TBD_ | _TBD_ | _TBD_ | – |
-| Postman / Newman | _TBD_ | _TBD_ | _TBD_ | _TBD_ | – |
+| Smoke (UI) | 16 | 14 | 0 | 2 | Chrome, headless |
+| Regression (UI) | 54 | 45 | 0 | 9 | Chrome |
+| Cross-browser (UI) | 86 | 86 | 0 | 0 | Chrome, Edge (earlier run, before the password-strength, forgot-password and Google sign-in tests were added; rerun pending) |
+| API (Rest Assured + contract) | 32 | 25 | 0 | 7 | Java 17 |
+| Postman / Newman | 85 assertions in 18 requests | 83 | 0 | 2 | Newman 6.2.3 |
 
-Manual testing so far:
+Manual testing and defects:
 
-- **44** designed test cases across 9 modules, **18** of them marked as automation candidates ([test-cases.csv](docs/test-cases.csv)).
-- **12** defect reports from the deliberately buggy version, each with steps, expected vs actual results and a screenshot ([bug-reports/](docs/bug-reports/README.md)).
+- **56** designed test cases across 9 modules; **23** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
+- **25** defect reports ([bug-reports/](docs/bug-reports/README.md)):
+  - 12 found on the deliberately buggy version of the site,
+  - 5 on the standard site (UI),
+  - 8 on the standard API, found by the Postman tests and the OpenAPI contract filter. One of them is a functional bug: the API accepts an email address without "@" (#22).
+- API coverage: **18 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
 
 ---
 
@@ -42,11 +46,12 @@ Manual testing so far:
 | Language / build | Java 17, Maven |
 | UI automation | Selenium WebDriver 4.55.0 (Selenium Manager handles the browser drivers) |
 | Test runner | TestNG 7.12.0 |
-| Reporting | ExtentReports 5.1.2 (HTML report, screenshot on failure) |
+| Reporting | ExtentReports 5.1.2 (HTML report, screenshot and browser diagnostics on failure) |
 | API automation | Rest Assured 7.0.0, Jackson 2.23.0 |
-| Contract testing | JSON Schema Validator 3.0.9, Atlassian `openapi-request-validator-restassured` 3.0.0 (validates responses against the Swagger/OpenAPI spec) |
-| Manual API testing | Postman + Newman |
-| Defect tracking | Jira |
+| Contract testing | Atlassian `openapi-request-validator-restassured` 3.0.0 (every response checked against the OpenAPI spec) |
+| JSON schema validation | networknt `json-schema-validator` 2.0.1 (the version the Atlassian validator is built against) |
+| Manual API testing | Postman, run from the command line with Newman 6.2.3 and newman-reporter-htmlextra 1.23.1 |
+| Defect reports | Markdown, in Jira bug format |
 | CI | GitHub Actions |
 | Browsers | Chrome, Microsoft Edge |
 
@@ -74,14 +79,32 @@ Each layer talks only to the layer directly below it. Assertions live only in th
 
 Key design decisions:
 
+**UI**
+
 - **Page Object Model with components.** One class per page. Repeated parts (header, product card, filter sidebar) are separate component classes.
 - **Locator priority:** `data-test` attributes first, then `id`, then CSS. No absolute XPath.
 - **No assertions in page objects.** Pages expose state (`getErrorMessage()`) and the tests assert on it.
 - **Explicit waits only.** The wait helpers live in `BasePage`, and `Thread.sleep` is never used.
-- **Thread-safe driver.** `DriverFactory` keeps the WebDriver in a `ThreadLocal`.
+- **Thread-safe driver.** `DriverFactory` keeps the WebDriver in a `ThreadLocal`. Headless mode (for CI) uses a 1920×1080 window, so the layout matches a desktop browser.
+
+**API**
+
 - **API tests call client methods** (`cartClient.addItem(...)`), never raw `given()/when()` chains.
-- **Swagger contract validation.** An `OpenApiValidationFilter` on the shared `SpecBuilder` checks every API response against the OpenAPI spec. Any mismatch between the spec and the API is reported as a defect.
-- **Independent tests.** Each test creates its own data through `TestDataFactory` or the API clients.
+- **Every response is checked against the OpenAPI spec.** An `OpenApiValidationFilter` on the shared `SpecBuilder` does this. Only responses are validated, because negative tests send invalid requests on purpose.
+  - Reported spec mismatches are listed by name in `OpenApiContract`, each with a narrow rule (path, status, message and JSON field). Any other mismatch fails the test.
+  - `ContractTests` check each reported mismatch with no exceptions, so a fix or a new mismatch is noticed.
+- **The spec is OpenAPI 3.2.0**, which the validator cannot parse yet. It gets an in-memory copy relabelled 3.1.0, without the HTTP `QUERY` operations (the only 3.2-only feature). The file itself is unchanged.
+- **Two kinds of validation.** The OpenAPI filter checks the contract. JSON Schema files (`schemas/product.json`, `product-page.json`) check our business expectations, which the spec does not require, for example price > 0 and required brand and category.
+- **Log in once.** `AuthClient` caches one token per user.
+- **Request chaining.**
+  - Cart: create → add → read, update or remove.
+  - Order: new customer → cart → postcode lookup → invoice → invoice detail → invoice list.
+- **Exact money checks** with `BigDecimal`.
+
+**Data and safety**
+
+- **Independent tests, no shared accounts.** Every test that needs a user registers a throwaway one through the API (`@example.com`, generated password). There are no credentials in the repo or in CI.
+- **Low load on the public demo site.** Everything runs sequentially, there are no stress loops, and failed logins only happen on throwaway accounts.
 
 ---
 
@@ -89,32 +112,33 @@ Key design decisions:
 
 ```text
 toolshop-ui-api-testing/
-├── .github/workflows/        CI pipeline (Phase 10)
-├── docs/                     test-plan.md, test-cases.csv, api-coverage.md, bug-reports/
-├── postman/                  Postman collection and environment (Phase 8)
-├── testng/                   smoke.xml, regression.xml, api.xml, cross-browser.xml
+├── .github/workflows/tests.yml   CI: API → headless UI → Newman, reports uploaded as artifacts
+├── docs/                         test-plan.md, test-cases.csv, api-coverage.md, bug-reports/
+├── postman/                      collection, environment, README
+├── testng/                       smoke.xml, regression.xml, api.xml, cross-browser.xml
+├── package.json                  Newman versions and the npm run test:postman script
 ├── pom.xml
 └── src/
     ├── main/java/com/ahinsa/toolshop/
     │   ├── config/           ConfigReader
     │   ├── driver/           DriverFactory, BrowserType (CHROME, EDGE)
-    │   ├── pages/            BasePage, HomePage, LoginPage, RegisterPage, ProductDetailsPage, CartPage
+    │   ├── pages/            BasePage, HomePage, LoginPage, ForgotPasswordPage, RegisterPage, ProductDetailsPage, CartPage
     │   │   ├── checkout/     SignInStep, BillingAddressStep, PaymentStep, OrderConfirmationPage
     │   │   ├── account/      AccountPage, ProfilePage, InvoicesPage, FavoritesPage
     │   │   └── components/   HeaderComponent, ProductCardComponent, FilterSidebarComponent
-    │   ├── api/              SpecBuilder
-    │   │   ├── clients/      AuthClient, ProductsClient, CartClient, UsersClient, InvoicesClient
-    │   │   └── models/       request/response POJOs
+    │   ├── api/              SpecBuilder, OpenApiContract
+    │   │   ├── clients/      AuthClient, UsersClient, ProductsClient, CartClient, InvoicesClient, FavoritesClient, PostcodeClient
+    │   │   └── models/       request/ and response/ records
     │   ├── data/             TestDataFactory, models/User, Address, RegistrationForm, RegistrationField
-    │   └── utils/            ScreenshotUtil, JsonUtil
+    │   └── utils/            ScreenshotUtil, JsonUtil, JsonSchemaUtil
     └── test/
         ├── java/com/ahinsa/toolshop/
         │   ├── base/         BaseUiTest, BaseApiTest
         │   ├── ui/           UI test classes
-        │   ├── api/          API and contract test classes
+        │   ├── api/          Auth, Users, Products, Cart, Invoices, Favorites and Contract tests
         │   ├── dataproviders/ AuthDataProvider, RegistrationDataProvider
         │   └── listeners/    ExtentReportListener
-        └── resources/        config.properties, testdata/, schemas/, openapi/
+        └── resources/        config.properties.example, testdata/, schemas/, openapi/
 ```
 
 ---
@@ -123,13 +147,13 @@ toolshop-ui-api-testing/
 
 ### Prerequisites
 
-- JDK 17 or newer
-- Maven 3.9+
+- JDK 17 or newer and Maven 3.9+
 - Google Chrome and/or Microsoft Edge (Selenium Manager downloads the matching driver automatically)
+- Node.js 16+ for the Postman collection
 
 ### Configure
 
-Copy the example config. The real file is git-ignored, so credentials are never committed.
+Copy the example config. The real file is git-ignored.
 
 ```bash
 cp src/test/resources/config.properties.example src/test/resources/config.properties
@@ -140,27 +164,48 @@ cp src/test/resources/config.properties.example src/test/resources/config.proper
 | `base.url` | `https://practicesoftwaretesting.com` | Web UI under test |
 | `api.base.url` | `https://api.practicesoftwaretesting.com` | REST API under test |
 | `browser` | `chrome` or `edge` | Default browser when the suite does not set one |
-| `customer.email` / `customer.password` | demo test account | Reserved for tests that need the seeded demo account. Login tests register their own throwaway account through the API instead. Can also be set with `-Dcustomer.password=...` or the `CUSTOMER_PASSWORD` environment variable. |
+| `headless` | `false` | `true` runs the browser without a window |
+
+Any key can also be set as a system property (`-Dheadless=true`) or an environment variable (`HEADLESS=true`), in that order of priority. No credentials are needed.
 
 ### Run
 
 ```bash
-mvn clean test-compile                                     # compile only
-mvn test -Dsurefire.suiteXmlFiles=testng/smoke.xml          # smoke UI tests
-mvn test -Dsurefire.suiteXmlFiles=testng/regression.xml     # full UI regression
-mvn test -Dsurefire.suiteXmlFiles=testng/cross-browser.xml  # Chrome then Edge (sequential)
-mvn test -Dsurefire.suiteXmlFiles=testng/api.xml            # API + contract tests
+mvn clean test-compile                                         # compile only
+mvn test -Dsurefire.suiteXmlFiles=testng/smoke.xml              # smoke UI tests
+mvn test -Dsurefire.suiteXmlFiles=testng/regression.xml         # full UI regression
+mvn test -Dsurefire.suiteXmlFiles=testng/cross-browser.xml      # Chrome then Edge (sequential)
+mvn test -Dsurefire.suiteXmlFiles=testng/api.xml                # API + contract tests
+mvn test -Dsurefire.suiteXmlFiles=testng/smoke.xml -Dheadless=true   # any UI suite without a window
+
+npm install                                                    # once: installs Newman
+npm run test:postman                                           # Postman collection with Newman
 ```
+
+On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlFiles=testng/api.xml"`.
 
 ### Reports
 
 - **ExtentReports:** `ExtentReports/TestReport.html`
 - **Failure screenshots:** `screenshots/`. They are linked inside the report with relative paths, so the report still works after it is downloaded from CI.
-- **Failure diagnostics:** every failed UI test also gets the browser console errors and any API calls that returned HTTP 400+, in the report and in the Maven output, to tell a test bug from a site problem.
+- **Failure diagnostics:** every failed UI test also gets the browser console errors and any API calls that returned HTTP 400+, to tell a test bug from a site problem.
+- **Newman:** `newman/toolshop-report.html` (HTML) and `newman/toolshop-junit.xml`. See [postman/README.md](postman/README.md).
 
 <!-- Add report screenshots here after real runs, e.g. ![Extent report](docs/images/extent-report.png) -->
 
-Tests run sequentially to keep load on the public demo site low.
+---
+
+## Continuous integration
+
+[`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push and on demand:
+
+1. **API tests:** Java 17 (Temurin), Maven cache, `testng/api.xml`.
+2. **UI tests:** the regression suite in headless Chrome (`HEADLESS=true`).
+3. **Postman:** `npm ci`, then Newman.
+
+- **Order and load.** The jobs run one after another to keep load on the public site low. A later job still runs if an earlier one failed, so every run reports all three results. A newer push to the same branch cancels the older run.
+- **Reports are always kept.** ExtentReports, screenshots, surefire results and Newman reports are uploaded as artifacts (kept 14 days), even when tests fail.
+- **No secrets needed.** CI copies `config.properties.example`, which holds only public URLs, and the tests register their own accounts.
 
 ---
 
@@ -169,25 +214,26 @@ Tests run sequentially to keep load on the public demo site low.
 | # | Phase | Status |
 |---|---|---|
 | 1 | Test plan | ✅ Done |
-| 2 | Test cases | ✅ Done |
-| 3 | Defect reports | ✅ Done (12 reports) |
+| 2 | Test cases | ✅ Done (56 cases) |
+| 3 | Defect reports | ✅ Done (25 reports, added to through later phases) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
-| 6 | Page objects and UI tests | ✅ Done: batches 1–4 (login, search and filters, product details, cart, guest checkout, account profile) |
-| 7 | Data-driven and cross-browser (Chrome, Edge) | ✅ Done: login and registration negatives read from JSON; full UI suite on Chrome and Edge |
-| 8 | Postman + Newman | ⏳ Planned |
-| 9 | API framework + Swagger/OpenAPI contract tests | ⏳ Planned |
-| 10 | GitHub Actions CI | ⏳ Planned |
-| 11 | README | 🔄 This file. Results are filled in after real runs. |
+| 6 | Page objects and UI tests | ✅ Done: login (including Google sign-in and forgot password), registration (including password strength), search and filters, product details, cart, guest checkout, account profile |
+| 7 | Data-driven and cross-browser (Chrome, Edge) | ✅ Done: login, registration and password-strength data read from JSON; full UI suite on Chrome and Edge |
+| 8 | Postman + Newman | ✅ Done: 18 requests, token chaining, 401/404/422 negatives, Newman with HTML and JUnit reports |
+| 9 | API framework + OpenAPI contract tests | ✅ Done: 7 API clients, request chaining, JSON schemas, contract filter and contract tests, API coverage document |
+| 10 | GitHub Actions CI | 🔄 Workflow added and headless mode tested locally; first GitHub run pending |
+| 11 | README | 🔄 This file, updated through phase 10 |
 
 ---
 
 ## Documentation
 
 - [Test plan](docs/test-plan.md): scope, approach, environments, entry/exit criteria, risks
-- [Test cases](docs/test-cases.csv): designed with boundary value analysis and equivalence partitioning
-- [Bug reports](docs/bug-reports/)
-- API coverage (`docs/api-coverage.md`): added in Phase 9
+- [Test cases](docs/test-cases.csv): designed with boundary value analysis, equivalence partitioning, state transition and use-case techniques
+- [Bug reports](docs/bug-reports/README.md): 25 reports, plus issues checked and not reported
+- [API coverage](docs/api-coverage.md): every OpenAPI operation and how it is tested
+- [Postman collection](postman/README.md): what it covers and how to run it with Newman
 
 ---
 

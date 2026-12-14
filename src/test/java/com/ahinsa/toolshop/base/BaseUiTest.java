@@ -19,10 +19,13 @@ public abstract class BaseUiTest {
     @BeforeMethod(alwaysRun = true)
     @Parameters("browser")
     public void setUp(@Optional("") String browser) {
+        ConfigReader config = new ConfigReader();
         String configuredBrowser = browser;
         if (configuredBrowser == null || configuredBrowser.isBlank()) {
-            configuredBrowser = new ConfigReader().getRequiredProperty("browser");
+            configuredBrowser = config.getRequiredProperty("browser");
         }
+        // Off by default; CI sets HEADLESS=true (or run locally with -Dheadless=true).
+        boolean headless = Boolean.parseBoolean(config.getProperty("headless", "false"));
 
         BrowserType browserType = switch (configuredBrowser.trim().toLowerCase(Locale.ROOT)) {
             case "chrome" -> BrowserType.CHROME;
@@ -30,7 +33,7 @@ public abstract class BaseUiTest {
             default -> throw new IllegalArgumentException(
                     "Unsupported browser configuration: " + configuredBrowser);
         };
-        DriverFactory.createDriver(browserType);
+        DriverFactory.createDriver(browserType, headless);
     }
 
     @AfterMethod(alwaysRun = true)

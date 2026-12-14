@@ -16,7 +16,14 @@ public final class DriverFactory {
     private DriverFactory() {
     }
 
-    public static WebDriver createDriver(BrowserType browserType) {
+    // Headless browsers default to a small 800x600 window; a desktop size keeps the same layout as locally.
+    private static final String WINDOW_SIZE = "--window-size=1920,1080";
+
+    /**
+     * Creates the browser for this thread. Headless mode is for CI runners, which have no screen;
+     * locally the browser stays visible so a failing test can be watched.
+     */
+    public static WebDriver createDriver(BrowserType browserType, boolean headless) {
         if (browserType == null) {
             throw new IllegalArgumentException("Browser type must not be null.");
         }
@@ -32,11 +39,17 @@ public final class DriverFactory {
             case CHROME -> {
                 ChromeOptions options = new ChromeOptions();
                 options.setCapability("goog:loggingPrefs", logging);
+                if (headless) {
+                    options.addArguments("--headless=new", WINDOW_SIZE);
+                }
                 yield new ChromeDriver(options);
             }
             case EDGE -> {
                 EdgeOptions options = new EdgeOptions();
                 options.setCapability("ms:loggingPrefs", logging);
+                if (headless) {
+                    options.addArguments("--headless=new", WINDOW_SIZE);
+                }
                 yield new EdgeDriver(options);
             }
         };
