@@ -25,7 +25,7 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 | Smoke (UI) | 16 | 14 | 0 | 2 | Chrome, headless |
 | Regression (UI) | 54 | 45 | 0 | 9 | Chrome |
 | Cross-browser (UI) | 86 | 86 | 0 | 0 | Chrome, Edge (earlier run, before the password-strength, forgot-password and Google sign-in tests were added; rerun pending) |
-| API (Rest Assured + contract) | 32 | 25 | 0 | 7 | Java 17 |
+| API (Rest Assured + contract) | 32 | 25 | 0 | 7 | Local run |
 | Postman / Newman | 85 assertions in 18 requests | 83 | 0 | 2 | Newman 6.2.3 |
 
 Manual testing and defects:
@@ -43,7 +43,7 @@ Manual testing and defects:
 
 | Area | Tool |
 |---|---|
-| Language / build | Java 17, Maven |
+| Language / build | Java 21, Maven |
 | UI automation | Selenium WebDriver 4.55.0 (Selenium Manager handles the browser drivers) |
 | Test runner | TestNG 7.12.0 |
 | Reporting | ExtentReports 5.1.2 (HTML report, screenshot and browser diagnostics on failure) |
@@ -147,7 +147,7 @@ toolshop-ui-api-testing/
 
 ### Prerequisites
 
-- JDK 17 or newer and Maven 3.9+
+- JDK 21 or newer and Maven 3.9+ (the OpenAPI validator 3.0.0 is compiled for Java 21)
 - Google Chrome and/or Microsoft Edge (Selenium Manager downloads the matching driver automatically)
 - Node.js 16+ for the Postman collection
 
@@ -199,7 +199,7 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 
 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push and on demand:
 
-1. **API tests:** Java 17 (Temurin), Maven cache, `testng/api.xml`.
+1. **API tests:** Java 21 (Temurin), Maven cache, `testng/api.xml`.
 2. **UI tests:** the regression suite in headless Chrome (`HEADLESS=true`).
 3. **Postman:** `npm ci`, then Newman.
 

@@ -21,11 +21,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Java 17 with Maven cache
+      - name: Set up Java 21 with Maven cache
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
 
       # config.properties is git-ignored; the example holds only public URLs and the browser name.
@@ -59,11 +59,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Set up Java 17 with Maven cache
+      - name: Set up Java 21 with Maven cache
         uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
           cache: maven
 
       - name: Create config from example
