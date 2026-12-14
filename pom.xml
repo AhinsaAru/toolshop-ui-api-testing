@@ -16,7 +16,7 @@
     <extent.reports.version>5.1.2</extent.reports.version>
     <rest-assured.version>7.0.0</rest-assured.version>
     <jackson.version>2.23.0</jackson.version>
-    <json-schema-validator.version>3.0.9</json-schema-validator.version>
+    <json-schema-validator.version>2.0.1</json-schema-validator.version>
     <openapi-request-validator.version>3.0.0</openapi-request-validator.version>
     <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
     <maven-surefire-plugin.version>3.5.6</maven-surefire-plugin.version>

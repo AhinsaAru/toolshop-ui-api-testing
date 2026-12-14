@@ -1,6 +1,6 @@
 # Bug reports – Toolshop v5.0
 
-Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself, and 18-19 by the Postman collection against the standard API and its OpenAPI spec. Every report has steps, expected vs actual results, severity and priority, ready to copy into Jira; UI reports also have a screenshot.
+Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself, 18-19 by the Postman collection, and 20-25 by the Rest Assured contract filter, all against the standard API and its OpenAPI spec. Every report has steps, expected vs actual results, severity and priority, ready to copy into Jira; UI reports also have a screenshot.
 
 | # | Report | Area | Severity | Priority |
 |---|---|---|---|---|
@@ -23,6 +23,12 @@ Reports 1-12 were found on the deliberately buggy site https://with-bugs.practic
 | 17 | [Password error says "minimal 6 characters" while the rule is 8](password-min-length-message-says-6.md) (standard site) | Registration | Low | Low |
 | 18 | [API POST /favorites returns 201, spec documents 200](api-favorites-post-returns-201-spec-says-200.md) (standard API) | API contract | Low | Low |
 | 19 | [API login 401 body uses "error" instead of "message"](api-login-401-body-uses-error-not-message.md) (standard API) | API contract | Low | Low |
+| 20 | [API user optional fields (dob, address) are null, spec types them as string](api-user-optional-fields-null-but-spec-says-string.md) (standard API) | API contract | Low | Low |
+| 21 | [API 422 field-error body is not documented in the spec](api-422-body-not-documented.md) (standard API) | API contract | Low | Low |
+| 22 | [API registration accepts an email without "@"](api-register-accepts-email-without-at-sign.md) (standard API) | Registration (API) | Medium | Medium |
+| 23 | [API product detail returns an undocumented "specs" array](api-product-detail-specs-not-documented.md) (standard API) | API contract | Low | Low |
+| 24 | [API cart responses differ from the spec (undocumented cart fields, "result" instead of "success")](api-cart-responses-differ-from-spec.md) (standard API) | API contract | Low | Medium |
+| 25 | [API invoices differ from the spec (201, nulls in non-nullable fields, undocumented fields and address rule)](api-invoice-responses-differ-from-spec.md) (standard API) | API contract | Low | Medium |
 
 **Severity** is the impact on the user. **Priority** is a suggested fix order. Both are subject to team triage.
 

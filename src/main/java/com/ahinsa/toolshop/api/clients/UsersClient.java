@@ -17,4 +17,20 @@ public class UsersClient {
                 .when()
                 .post("/users/register");
     }
+
+    /** GET /users/me with the user's token: spec says 200 with the user. */
+    public Response getCurrentUser(String token) {
+        return given()
+                .spec(SpecBuilder.authSpec(token))
+                .when()
+                .get("/users/me");
+    }
+
+    /** GET /users/me without any token: spec says 401. */
+    public Response getCurrentUserWithoutToken() {
+        return given()
+                .spec(SpecBuilder.requestSpec())
+                .when()
+                .get("/users/me");
+    }
 }
