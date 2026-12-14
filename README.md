@@ -1,8 +1,6 @@
 # Toolshop UI & API Testing
 
-<!-- CI badge: enable once the workflow has run on main, e.g.
-[![Tests](https://github.com/AhinsaAru/toolshop-ui-api-testing/actions/workflows/tests.yml/badge.svg)](https://github.com/AhinsaAru/toolshop-ui-api-testing/actions/workflows/tests.yml)
--->
+[![Tests](https://github.com/AhinsaAru/toolshop-ui-api-testing/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/AhinsaAru/toolshop-ui-api-testing/actions/workflows/tests.yml)
 
 A QA portfolio project that combines manual testing with UI and API automation for
 [Toolshop](https://practicesoftwaretesting.com), a practice e-commerce site
@@ -12,7 +10,7 @@ It covers the full QA workflow: a test plan, designed test cases, defect reports
 Selenium Page Object Model framework, Rest Assured API tests with OpenAPI contract
 validation, a Postman collection run with Newman, and GitHub Actions CI.
 
-> **Status:** phases 1–9 are done. CI (phase 10) runs the API and Postman suites on GitHub. The UI suite runs locally, because the web site blocks GitHub's runners. See [Project status](#project-status).
+> **Status:** phases 1–10 are done; the README (phase 11) is being finalised. CI runs the API and Postman suites on GitHub. The UI suite runs locally, because the web site blocks GitHub's runners. See [Project status](#project-status) and [Known limitations](#known-limitations).
 
 ---
 
@@ -24,7 +22,7 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 |---|---|---|---|---|---|
 | Smoke (UI) | 16 | 14 | 0 | 2 | Chrome, headless |
 | Regression (UI) | 54 | 45 | 0 | 9 | Chrome |
-| Cross-browser (UI) | 86 | 86 | 0 | 0 | Chrome, Edge (earlier run, before the password-strength, forgot-password and Google sign-in tests were added; rerun pending) |
+| Cross-browser (UI) | 108 | 89 | 1 | 18 | Chrome, Edge: the 54 regression tests in each browser. The failure was the Google sign-in test in Edge: the popup stayed on Toolshop's redirect URL and never reached Google. It passed when rerun alone in Edge, so it is recorded as a one-off, not a defect. |
 | API (Rest Assured + contract) | 32 | 25 | 0 | 7 | Local run |
 | Postman / Newman | 85 assertions in 18 requests | 83 | 0 | 2 | Newman 6.2.3 |
 
@@ -191,7 +189,33 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 - **Failure diagnostics:** every failed UI test also gets the browser console errors and any API calls that returned HTTP 400+, to tell a test bug from a site problem.
 - **Newman:** `newman/toolshop-report.html` (HTML) and `newman/toolshop-junit.xml`. See [postman/README.md](postman/README.md).
 
-<!-- Add report screenshots here after real runs, e.g. ![Extent report](docs/images/extent-report.png) -->
+### Screenshots
+
+All from real runs on 14 Dec 2026.
+
+**ExtentReports: smoke suite (14 passed, 2 skipped)**
+
+![ExtentReports test list](docs/images/extent-report.png)
+
+**A known defect is reported as Skipped, with the link to its bug report**, and runs again as a normal check once the defect is fixed:
+
+![Skipped test with known-defect message](docs/images/extent-skip-known-defect.png)
+
+**A test that needs a person is skipped with instructions** (Google blocks automated sign-in):
+
+![Skipped manual-assisted Google test](docs/images/extent-skip-manual-google.png)
+
+**Newman HTML report: 18 requests, 0 failed, 2 skipped (known defects #18 and #19)**
+
+![Newman report](docs/images/newman-report.png)
+
+**GitHub Actions: API → UI → Postman**
+
+![GitHub Actions run](docs/images/github-actions-run.png)
+
+**The UI job reports openly why the UI suite was skipped on GitHub's runners**
+
+![UI job warning: HTTP 403 from the web site](docs/images/github-actions-ui-warning.png)
 
 ---
 
@@ -205,8 +229,19 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 
 - **Order and load.** The jobs run one after another to keep load on the public site low. A later job still runs if an earlier one failed, so every run reports all three results. A newer push to the same branch cancels the older run.
 - **Reports are always kept.** ExtentReports, screenshots, surefire results and Newman reports are uploaded as artifacts (kept 14 days), even when tests fail.
-- **The web site blocks GitHub's runners.** practicesoftwaretesting.com answers **HTTP 403** to GitHub-hosted runners, while the API host answers normally. In the first CI run all 53 UI tests timed out on an error page. The UI job now makes one request to the home page first. If the answer isn't 200, it skips the UI suite with a visible warning instead of failing, and the suite runs again automatically once the site lets the runner in. Until then, **the UI results in this README come from local runs**. The block is the site's choice, so the pipeline doesn't try to get around it.
+- **The web site blocks GitHub's runners.** practicesoftwaretesting.com answers **HTTP 403** to GitHub-hosted runners: the response headers show `server: cloudflare` and `cf-mitigated: challenge`, so Cloudflare's bot protection is serving a challenge page. The API host answers normally. In the first CI run all 53 UI tests timed out on an error page. The UI job now makes one request to the home page first. If the answer isn't 200, it skips the UI suite with a visible warning instead of failing, and the suite runs again automatically once the site lets the runner in. Until then, **the UI results in this README come from local runs**. The block is the site's choice, so the pipeline doesn't try to get around it.
 - **No secrets needed.** CI copies `config.properties.example`, which holds only public URLs, and the tests register their own accounts.
+
+---
+
+## Known limitations
+
+- **UI tests do not run in CI.** Cloudflare challenges GitHub-hosted runners (HTTP 403), so the UI results come from local runs. See [Continuous integration](#continuous-integration).
+- **API coverage is partial:** 18 of 88 spec operations. Admin-only and out-of-scope operations are listed with reasons in [api-coverage.md](docs/api-coverage.md).
+- **The Google sign-in test depends on a third-party redirect** (Toolshop's API → Google). In one Edge run the redirect did not happen within the 30-second wait; a rerun passed. Choosing a Google account stays manual, because Google blocks automated browsers.
+- **The site is a shared public demo.** Its data can change and other users can affect it, for example the seeded `customer@` account was locked (HTTP 423) during the project. That is why every test registers its own throwaway account.
+- **Occasional network failures against the public site.** During this project a few single runs failed with no response from the server (a connection timeout, a closed connection, a page that did not load within the wait). Each one passed when rerun alone. They are reported as they happened, and timeouts were not raised to hide them.
+- **Defect reports are kept as Markdown** in Jira bug format; they are not linked to a live Jira project.
 
 ---
 
@@ -223,8 +258,8 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 | 7 | Data-driven and cross-browser (Chrome, Edge) | ✅ Done: login, registration and password-strength data read from JSON; full UI suite on Chrome and Edge |
 | 8 | Postman + Newman | ✅ Done: 18 requests, token chaining, 401/404/422 negatives, Newman with HTML and JUnit reports |
 | 9 | API framework + OpenAPI contract tests | ✅ Done: 7 API clients, request chaining, JSON schemas, contract filter and contract tests, API coverage document |
-| 10 | GitHub Actions CI | 🔄 API and Postman jobs pass on GitHub; UI suite is skipped there because the site answers 403 to GitHub runners (runs locally) |
-| 11 | README | 🔄 This file, updated through phase 10 |
+| 10 | GitHub Actions CI | ✅ API and Postman jobs pass on GitHub; UI suite is skipped there because the site answers 403 to GitHub runners (runs locally) |
+| 11 | README | 🔄 In progress: "What I learned" to add |
 
 ---
 
@@ -240,6 +275,13 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 
 ## What I learned
 
-<!-- Write in your own words at the end of the project. -->
+<!-- Write 4–6 bullets in your own words. Questions to answer, from things that really happened in this project:
+  - What did CI catch that your machine hid? (Java 21 class files compiled fine on JDK 27 locally)
+  - How did you prove why the UI tests failed on GitHub, and why not bypass it? (one curl, Cloudflare headers)
+  - What did contract testing find that functional tests missed? (defects #18–#25)
+  - Why did the order test first fail with 422, and how did DevTools show the fix? (postcode lookup rule)
+  - How do known-defect skips differ from just disabling a test?
+  - What would you do differently next time?
+-->
 
-- _TBD_
+- _To be written by the author._
