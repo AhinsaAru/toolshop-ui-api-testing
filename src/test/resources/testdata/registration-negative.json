@@ -13,7 +13,7 @@
   { "testCaseId": "REG-002", "description": "Password empty", "field": "PASSWORD", "value": "", "expectedError": "Password is required" },
   { "testCaseId": "REG-003", "description": "Email without @", "field": "EMAIL", "value": "qa.example.com", "expectedError": "Email format is invalid" },
   { "testCaseId": "REG-003", "description": "Email without domain", "field": "EMAIL", "value": "qa@", "expectedError": "Email format is invalid" },
-  { "testCaseId": "REG-004", "description": "Password of 7 characters (message wording not checked: it says 6)", "field": "PASSWORD", "value": "Qa$1234", "expectedError": null },
+  { "testCaseId": "REG-004", "description": "Password of 7 characters (wording not checked: known defect password-min-length-message-says-6)", "field": "PASSWORD", "value": "Qa$1234", "expectedError": null },
   { "testCaseId": "REG-005", "description": "Password without uppercase (message wording not checked)", "field": "PASSWORD", "value": "qa$12345", "expectedError": null },
   { "testCaseId": "REG-005", "description": "Password without lowercase (message wording not checked)", "field": "PASSWORD", "value": "QA$12345", "expectedError": null },
   { "testCaseId": "REG-005", "description": "Password without number (message wording not checked)", "field": "PASSWORD", "value": "Qa$abcde", "expectedError": null },

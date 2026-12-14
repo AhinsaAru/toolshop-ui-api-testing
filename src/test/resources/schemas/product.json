@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Product (test expectations)",
+  "description": "Stricter than the OpenAPI spec, which marks nothing as required: these are the fields and rules the shop needs to show a product.",
+  "type": "object",
+  "required": ["id", "name", "description", "price", "is_rental", "in_stock", "brand", "category", "product_image"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "minLength": 1 },
+    "description": { "type": "string" },
+    "price": { "type": "number", "exclusiveMinimum": 0 },
+    "is_location_offer": { "type": "boolean" },
+    "is_rental": { "type": "boolean" },
+    "in_stock": { "type": "boolean" },
+    "is_eco_friendly": { "type": "boolean" },
+    "co2_rating": { "type": "string" },
+    "brand": {
+      "type": "object",
+      "required": ["id", "name"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 }
+      }
+    },
+    "category": {
+      "type": "object",
+      "required": ["id", "name", "slug"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "slug": { "type": "string", "minLength": 1 }
+      }
+    },
+    "product_image": {
+      "type": "object",
+      "required": ["file_name"],
+      "properties": {
+        "file_name": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Page of products (test expectations)",
+  "description": "A paginated product list: page counters must be present and consistent, and every item must be a valid product.",
+  "type": "object",
+  "required": ["current_page", "data", "per_page", "total", "last_page"],
+  "properties": {
+    "current_page": { "type": "integer", "minimum": 1 },
+    "per_page": { "type": "integer", "minimum": 1 },
+    "total": { "type": "integer", "minimum": 0 },
+    "last_page": { "type": "integer", "minimum": 1 },
+    "data": {
+      "type": "array",
+      "items": { "$ref": "product.json" }
+    }
+  }
+}

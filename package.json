@@ -1,0 +1,13 @@
+{
+  "name": "toolshop-ui-api-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Runs the Toolshop Postman collection with Newman (CLI and CI).",
+  "scripts": {
+    "test:postman": "newman run postman/toolshop.postman_collection.json -e postman/toolshop.postman_environment.json --env-var maxResponseTimeMs=8000 --timeout-request 30000 --reporters cli,htmlextra,junit --reporter-htmlextra-export newman/toolshop-report.html --reporter-junit-export newman/toolshop-junit.xml"
+  },
+  "devDependencies": {
+    "newman": "6.2.3",
+    "newman-reporter-htmlextra": "1.23.1"
+  }
+}
