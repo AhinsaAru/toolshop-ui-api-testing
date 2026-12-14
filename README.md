@@ -12,7 +12,7 @@ It covers the full QA workflow: a test plan, designed test cases, defect reports
 Selenium Page Object Model framework, Rest Assured API tests with OpenAPI contract
 validation, a Postman collection run with Newman, and GitHub Actions CI.
 
-> **Status:** phases 1–9 are done; CI (phase 10) is set up and waiting for its first GitHub run. See [Project status](#project-status).
+> **Status:** phases 1–9 are done. CI (phase 10) runs the API and Postman suites on GitHub. The UI suite runs locally, because the web site blocks GitHub's runners. See [Project status](#project-status).
 
 ---
 
@@ -200,11 +200,12 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs on every push and on demand:
 
 1. **API tests:** Java 21 (Temurin), Maven cache, `testng/api.xml`.
-2. **UI tests:** the regression suite in headless Chrome (`HEADLESS=true`).
+2. **UI tests:** the regression suite in headless Chrome (`HEADLESS=true`), but only if the web site lets the runner in (see below).
 3. **Postman:** `npm ci`, then Newman.
 
 - **Order and load.** The jobs run one after another to keep load on the public site low. A later job still runs if an earlier one failed, so every run reports all three results. A newer push to the same branch cancels the older run.
 - **Reports are always kept.** ExtentReports, screenshots, surefire results and Newman reports are uploaded as artifacts (kept 14 days), even when tests fail.
+- **The web site blocks GitHub's runners.** practicesoftwaretesting.com answers **HTTP 403** to GitHub-hosted runners, while the API host answers normally. In the first CI run all 53 UI tests timed out on an error page. The UI job now makes one request to the home page first. If the answer isn't 200, it skips the UI suite with a visible warning instead of failing, and the suite runs again automatically once the site lets the runner in. Until then, **the UI results in this README come from local runs**. The block is the site's choice, so the pipeline doesn't try to get around it.
 - **No secrets needed.** CI copies `config.properties.example`, which holds only public URLs, and the tests register their own accounts.
 
 ---
@@ -222,7 +223,7 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 | 7 | Data-driven and cross-browser (Chrome, Edge) | ✅ Done: login, registration and password-strength data read from JSON; full UI suite on Chrome and Edge |
 | 8 | Postman + Newman | ✅ Done: 18 requests, token chaining, 401/404/422 negatives, Newman with HTML and JUnit reports |
 | 9 | API framework + OpenAPI contract tests | ✅ Done: 7 API clients, request chaining, JSON schemas, contract filter and contract tests, API coverage document |
-| 10 | GitHub Actions CI | 🔄 Workflow added and headless mode tested locally; first GitHub run pending |
+| 10 | GitHub Actions CI | 🔄 API and Postman jobs pass on GitHub; UI suite is skipped there because the site answers 403 to GitHub runners (runs locally) |
 | 11 | README | 🔄 This file, updated through phase 10 |
 
 ---
