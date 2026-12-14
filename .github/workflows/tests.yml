@@ -69,6 +69,19 @@ jobs:
       - name: Create config from example
         run: cp src/test/resources/config.properties.example src/test/resources/config.properties
 
+      # One request to the home page before starting Chrome. If the site refuses this runner
+      # (the first CI run got HTTP 403 on every page), stop here with a clear message
+      # instead of letting every test time out.
+      - name: Check the web site is reachable from this runner
+        run: |
+          status=$(curl -s -o /dev/null -D headers.txt -w '%{http_code}' https://practicesoftwaretesting.com/)
+          echo "HTTP status: $status"
+          grep -iE '^(server|cf-ray|cf-mitigated|x-cache|via):' headers.txt || true
+          if [ "$status" != "200" ]; then
+            echo "::error::practicesoftwaretesting.com answered HTTP $status to this GitHub runner, so the UI suite cannot run here."
+            exit 1
+          fi
+
       # Chrome is preinstalled on ubuntu-latest; Selenium Manager downloads the matching driver.
       - name: Run UI regression suite
         run: mvn -B --no-transfer-progress test -Dsurefire.suiteXmlFiles=testng/regression.xml
