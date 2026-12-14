@@ -10,7 +10,7 @@ It covers the full QA workflow: a test plan, designed test cases, defect reports
 Selenium Page Object Model framework, Rest Assured API tests with OpenAPI contract
 validation, a Postman collection run with Newman, and GitHub Actions CI.
 
-> **Status:** phases 1–10 are done; the README (phase 11) is being finalised. CI runs the API and Postman suites on GitHub. The UI suite runs locally, because the web site blocks GitHub's runners. See [Project status](#project-status) and [Known limitations](#known-limitations).
+> **Status:** phases 1–11 are done. CI runs the API and Postman suites on GitHub. The UI suite runs locally, because the web site blocks GitHub's runners. See [Project status](#project-status) and [Known limitations](#known-limitations).
 
 ---
 
@@ -259,7 +259,7 @@ All from real runs on 14 Dec 2026.
 | 8 | Postman + Newman | ✅ Done: 18 requests, token chaining, 401/404/422 negatives, Newman with HTML and JUnit reports |
 | 9 | API framework + OpenAPI contract tests | ✅ Done: 7 API clients, request chaining, JSON schemas, contract filter and contract tests, API coverage document |
 | 10 | GitHub Actions CI | ✅ API and Postman jobs pass on GitHub; UI suite is skipped there because the site answers 403 to GitHub runners (runs locally) |
-| 11 | README | 🔄 In progress: "What I learned" to add |
+| 11 | README | ✅ Done |
 
 ---
 
@@ -275,13 +275,9 @@ All from real runs on 14 Dec 2026.
 
 ## What I learned
 
-<!-- Write 4–6 bullets in your own words. Questions to answer, from things that really happened in this project:
-  - What did CI catch that your machine hid? (Java 21 class files compiled fine on JDK 27 locally)
-  - How did you prove why the UI tests failed on GitHub, and why not bypass it? (one curl, Cloudflare headers)
-  - What did contract testing find that functional tests missed? (defects #18–#25)
-  - Why did the order test first fail with 422, and how did DevTools show the fix? (postcode lookup rule)
-  - How do known-defect skips differ from just disabling a test?
-  - What would you do differently next time?
--->
-
-- _To be written by the author._
+- **CI catches what my own machine hides.** The OpenAPI validator library is compiled for Java 21. My local JDK 27 built it without complaint, but the first GitHub run failed to compile. Pinning the Java version in CI exposed the mismatch, and I moved the project to Java 21.
+- **Find the cause before changing code.** On GitHub all 53 UI tests failed. The browser console showed HTTP 403, and one `curl` request showed Cloudflare's `cf-mitigated: challenge` header. The site blocks cloud runners, so I skip the UI suite there with a visible warning instead of trying to get around the block.
+- **Contract tests find bugs that status-code checks miss.** Checking every response against the OpenAPI spec found 8 API mismatches (#18–#25) in responses that looked fine to ordinary tests: wrong status codes, nulls where strings are documented, undocumented fields.
+- **Understand the app before automating it.** My order test first failed with HTTP 422. The bug was in my test data, not in the API: DevTools showed that the real checkout looks up the address from the postcode first. I changed the test to follow the same flow.
+- **A known defect should be visible, not disabled.** Tests for reported bugs skip only while the exact symptom is still there and link to the bug report. When the bug is fixed they run again as normal checks, which `enabled = false` would never do.
+- **Rerun once before calling something flaky or a bug.** A few runs failed with no response from the server. Each passed when rerun alone, so I recorded them honestly instead of raising timeouts to hide them.
