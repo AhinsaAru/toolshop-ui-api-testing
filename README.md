@@ -23,17 +23,17 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 | Smoke (UI) | 16 | 14 | 0 | 2 | Chrome, headless |
 | Regression (UI) | 54 | 45 | 0 | 9 | Chrome |
 | Cross-browser (UI) | 108 | 89 | 1 | 18 | Chrome, Edge: the 54 regression tests in each browser. The failure was the Google sign-in test in Edge: the popup stayed on Toolshop's redirect URL and never reached Google. It passed when rerun alone in Edge, so it is recorded as a one-off, not a defect. |
-| API (Rest Assured + contract) | 32 | 25 | 0 | 7 | Local run |
+| API (Rest Assured + contract) | 36 | 28 | 0 | 8 | Local run |
 | Postman / Newman | 85 assertions in 18 requests | 83 | 0 | 2 | Newman 6.2.3 |
 
 Manual testing and defects:
 
 - **56** designed test cases across 9 modules; **23** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
-- **25** defect reports ([bug-reports/](docs/bug-reports/README.md)):
+- **26** defect reports ([bug-reports/](docs/bug-reports/README.md)):
   - 12 found on the deliberately buggy version of the site,
   - 5 on the standard site (UI),
-  - 8 on the standard API, found by the Postman tests, the OpenAPI contract filter and a Rest Assured negative test. One of them is a functional bug: the API accepts an email address without "@" (#22).
-- API coverage: **18 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
+  - 9 on the standard API, found by the Postman tests, the OpenAPI contract filter, a Rest Assured negative test and a check made before automating an endpoint. Two of them are functional bugs: the API accepts an email address without "@" (#22), and one customer can read another's favorite (#26).
+- API coverage: **21 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
 
 ---
 
@@ -45,7 +45,7 @@ Manual testing and defects:
 | UI automation | Selenium WebDriver 4.55.0 (Selenium Manager handles the browser drivers) |
 | Test runner | TestNG 7.12.0 |
 | Reporting | ExtentReports 5.1.2 (HTML report, screenshot and browser diagnostics on failure) |
-| API automation | Rest Assured 7.0.0, Jackson 2.23.0 |
+| API automation | Rest Assured 7.0.0 (Apache HttpClient 5), Jackson 2.23.0 |
 | Contract testing | Atlassian `openapi-request-validator-restassured` 3.0.0 (every response checked against the OpenAPI spec) |
 | JSON schema validation | networknt `json-schema-validator` 2.0.1 (the version the Atlassian validator is built against) |
 | Manual API testing | Postman, run from the command line with Newman 6.2.3 and newman-reporter-htmlextra 1.23.1 |
@@ -237,10 +237,10 @@ All from real runs on 14 Dec 2026.
 ## Known limitations
 
 - **UI tests do not run in CI.** Cloudflare challenges GitHub-hosted runners (HTTP 403), so the UI results come from local runs. See [Continuous integration](#continuous-integration).
-- **API coverage is partial:** 18 of 88 spec operations. Admin-only and out-of-scope operations are listed with reasons in [api-coverage.md](docs/api-coverage.md).
+- **API coverage is partial:** 21 of 88 spec operations. Admin-only and out-of-scope operations are listed with reasons in [api-coverage.md](docs/api-coverage.md).
 - **The Google sign-in test depends on a third-party redirect** (Toolshop's API → Google). In one Edge run the redirect did not happen within the 30-second wait; a rerun passed. Choosing a Google account stays manual, because Google blocks automated browsers.
 - **The site is a shared public demo.** Its data can change and other users can affect it, for example the seeded `customer@` account was locked (HTTP 423) during the project. That is why every test registers its own throwaway account.
-- **Occasional network failures against the public site.** During this project a few single runs failed with no response from the server (a connection timeout, a closed connection, a page that did not load within the wait). Each one passed when rerun alone. They are reported as they happened, and timeouts were not raised to hide them.
+- **Occasional network failures against the public site.** During this project a few single runs failed with no response from the server (a connection timeout, a page that did not load within the wait). Each one passed when rerun alone. They are reported as they happened, and timeouts were not raised to hide them. Random "header parser received no bytes" errors in the API tests were a different problem: they came from how the Java HTTP client handled connections the server had closed, and were fixed by using Rest Assured's Apache client.
 - **Defect reports are kept as Markdown** in Jira bug format; they are not linked to a live Jira project.
 
 ---
@@ -251,7 +251,7 @@ All from real runs on 14 Dec 2026.
 |---|---|---|
 | 1 | Test plan | ✅ Done |
 | 2 | Test cases | ✅ Done (56 cases) |
-| 3 | Defect reports | ✅ Done (25 reports, added to through later phases) |
+| 3 | Defect reports | ✅ Done (26 reports, added to through later phases) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
 | 6 | Page objects and UI tests | ✅ Done: login (including Google sign-in and forgot password), registration (including password strength), search and filters, product details, cart, guest checkout, account profile |
@@ -267,7 +267,7 @@ All from real runs on 14 Dec 2026.
 
 - [Test plan](docs/test-plan.md): scope, approach, environments, entry/exit criteria, risks
 - [Test cases](docs/test-cases.csv): designed with boundary value analysis, equivalence partitioning, state transition and use-case techniques
-- [Bug reports](docs/bug-reports/README.md): 25 reports, plus issues checked and not reported
+- [Bug reports](docs/bug-reports/README.md): 26 reports, plus issues checked and not reported
 - [API coverage](docs/api-coverage.md): every OpenAPI operation and how it is tested
 - [Postman collection](postman/README.md): what it covers and how to run it with Newman
 
@@ -282,4 +282,4 @@ I built this project with Claude Code as a pair programmer. It solved several of
 - **Contract tests find bugs that status-code checks miss.** Checking every response against the OpenAPI spec found 5 API mismatches (#20, #21, #23, #24, #25) that ordinary tests could miss: undocumented fields, nulls where the spec does not allow them, and a 201 where it documents 200.
 - **Understand the app before automating it.** My order test first failed with HTTP 422. The bug was in my test data, not in the API: DevTools showed that the real checkout looks up the address from the postcode first. The test now follows the same flow.
 - **A known defect should be visible, not disabled.** Tests for reported bugs skip only while the exact symptom is still there and link to the bug report. When the bug is fixed they run again as normal checks, which `enabled = false` would never do.
-- **Rerun once before calling something flaky or a bug.** A few runs failed with no response from the server. Each passed when rerun alone, so I recorded them honestly instead of raising timeouts to hide them.
+- **A passing rerun doesn't explain a failure.** API tests failed at random with "header parser received no bytes", and passed when rerun. The pattern was the clue: only POST and DELETE calls failed. The server was closing each connection, but Java's HTTP client sometimes reused it. Switching Rest Assured to its Apache client fixed the cause without adding retries.

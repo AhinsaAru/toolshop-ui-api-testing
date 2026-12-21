@@ -10,8 +10,8 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 ## Summary
 
 - Operations in the spec: 88 (including 7 HTTP QUERY variants)
-- Covered by at least one test: 20
-- Not covered: 68. Each one has a reason below. 11 of them are in the project scope and marked **(gap)**: candidates for the next tests. The rest are admin features, the 7 QUERY variants, or features outside the project scope (the scope is registration, login, products, cart, checkout and account).
+- Covered by at least one test: 21
+- Not covered: 67. Each one has a reason below. 10 of them are in the project scope and marked **(gap)**: candidates for the next tests. The rest are admin features, the 7 QUERY variants, or features outside the project scope (the scope is registration, login, products, cart, checkout and account).
 
 ## Operations
 
@@ -49,7 +49,7 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 | Contact | PUT | `/messages/{messageId}/status` | - | - | - | Contact form, out of scope |
 | Favorite | GET | `/favorites` | PM, RA | RA 401 | - |  |
 | Favorite | POST | `/favorites` | PM, RA | - | #18 |  |
-| Favorite | GET | `/favorites/{favoriteId}` | - | - | - | In scope, not automated yet (gap) |
+| Favorite | GET | `/favorites/{favoriteId}` | RA (owner) | RA 404/403 other customer (skipped: #26) | - |  |
 | Favorite | DELETE | `/favorites/{favoriteId}` | RA | - | - |  |
 | Image | GET | `/images` | - | - | - | Out of scope |
 | Invoice | GET | `/invoices` | PM, RA | PM 401; RA 401 | - |  |
