@@ -29,10 +29,10 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 Manual testing and defects:
 
 - **58** designed test cases across 9 modules; **25** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
-- **26** defect reports ([bug-reports/](docs/bug-reports/README.md)):
+- **27** defect reports ([bug-reports/](docs/bug-reports/README.md)):
   - 12 found on the deliberately buggy version of the site,
   - 5 on the standard site (UI),
-  - 9 on the standard API, found by the Postman tests, the OpenAPI contract filter, a Rest Assured negative test and a check made before automating an endpoint. Two of them are functional bugs: the API accepts an email address without "@" (#22), and one customer can read another's favorite (#26).
+  - 10 on the standard API, found by the Postman tests, the OpenAPI contract filter, a Rest Assured negative test and a check made before automating an endpoint. Two of them are functional bugs: the API accepts an email address without "@" (#22), and one customer can read another's favorite (#26).
 - API coverage: **22 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
 
 ---
@@ -252,7 +252,7 @@ All from real runs on 14 Dec 2026.
 |---|---|---|
 | 1 | Test plan | ✅ Done |
 | 2 | Test cases | ✅ Done (58 cases) |
-| 3 | Defect reports | ✅ Done (26 reports, added to through later phases) |
+| 3 | Defect reports | ✅ Done (27 reports, added to through later phases) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
 | 6 | Page objects and UI tests | ✅ Done: login (including Google sign-in and forgot password), registration (including password strength), search and filters, product details, cart, guest checkout up to a placed order, account profile |
@@ -268,7 +268,7 @@ All from real runs on 14 Dec 2026.
 
 - [Test plan](docs/test-plan.md): scope, approach, environments, entry/exit criteria, risks
 - [Test cases](docs/test-cases.csv): designed with boundary value analysis, equivalence partitioning, state transition and use-case techniques
-- [Bug reports](docs/bug-reports/README.md): 26 reports, plus issues checked and not reported
+- [Bug reports](docs/bug-reports/README.md): 27 reports, plus issues checked and not reported
 - [API coverage](docs/api-coverage.md): every OpenAPI operation and how it is tested
 - [Postman collection](postman/README.md): what it covers and how to run it with Newman
 
@@ -280,7 +280,7 @@ I built this project with Claude Code as a pair programmer. It solved several of
 
 - **CI catches what my own machine hides.** The OpenAPI validator library is compiled for Java 21. My local JDK 27 built it without complaint, but the first GitHub run failed to compile. Pinning the Java version in CI exposed the mismatch, and the project moved to Java 21.
 - **Find the cause before changing code.** On GitHub all 53 UI tests failed. The browser console showed HTTP 403, and one `curl` request showed Cloudflare's `cf-mitigated: challenge` header. The site blocks cloud runners, so I skip the UI suite there with a visible warning instead of trying to get around the block.
-- **Contract tests find bugs that status-code checks miss.** Checking every response against the OpenAPI spec found 5 API mismatches (#20, #21, #23, #24, #25) that ordinary tests could miss: undocumented fields, nulls where the spec does not allow them, and a 201 where it documents 200.
+- **Contract tests find bugs that status-code checks miss.** Checking every response against the OpenAPI spec found 6 API mismatches (#20, #21, #23, #24, #25, #27) that ordinary tests could miss: undocumented fields, nulls where the spec does not allow them, and a 201 where it documents 200.
 - **Understand the app before automating it.** My order test first failed with HTTP 422. The bug was in my test data, not in the API: DevTools showed that the real checkout looks up the address from the postcode first. The test now follows the same flow.
 - **A known defect should be visible, not disabled.** Tests for reported bugs skip only while the exact symptom is still there and link to the bug report. When the bug is fixed they run again as normal checks, which `enabled = false` would never do.
 - **A passing rerun doesn't explain a failure.** API tests failed at random with "header parser received no bytes", and passed when rerun. The pattern was the clue: only POST and DELETE calls failed. The server was closing each connection, but Java's HTTP client sometimes reused it. Switching Rest Assured to its Apache client fixed the cause without adding retries.
