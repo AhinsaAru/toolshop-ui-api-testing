@@ -32,7 +32,7 @@ Manual testing and defects:
 - **25** defect reports ([bug-reports/](docs/bug-reports/README.md)):
   - 12 found on the deliberately buggy version of the site,
   - 5 on the standard site (UI),
-  - 8 on the standard API, found by the Postman tests and the OpenAPI contract filter. One of them is a functional bug: the API accepts an email address without "@" (#22).
+  - 8 on the standard API, found by the Postman tests, the OpenAPI contract filter and a Rest Assured negative test. One of them is a functional bug: the API accepts an email address without "@" (#22).
 - API coverage: **18 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
 
 ---
@@ -128,7 +128,7 @@ toolshop-ui-api-testing/
     │   │   ├── clients/      AuthClient, UsersClient, ProductsClient, CartClient, InvoicesClient, FavoritesClient, PostcodeClient
     │   │   └── models/       request/ and response/ records
     │   ├── data/             TestDataFactory, models/User, Address, RegistrationForm, RegistrationField
-    │   └── utils/            ScreenshotUtil, JsonUtil, JsonSchemaUtil
+    │   └── utils/            ScreenshotUtil, BrowserDiagnostics, JsonUtil, JsonSchemaUtil
     └── test/
         ├── java/com/ahinsa/toolshop/
         │   ├── base/         BaseUiTest, BaseApiTest
@@ -275,9 +275,11 @@ All from real runs on 14 Dec 2026.
 
 ## What I learned
 
-- **CI catches what my own machine hides.** The OpenAPI validator library is compiled for Java 21. My local JDK 27 built it without complaint, but the first GitHub run failed to compile. Pinning the Java version in CI exposed the mismatch, and I moved the project to Java 21.
+I built this project with Claude Code as a pair programmer. It solved several of the problems below; these are the lessons I took from them and can explain.
+
+- **CI catches what my own machine hides.** The OpenAPI validator library is compiled for Java 21. My local JDK 27 built it without complaint, but the first GitHub run failed to compile. Pinning the Java version in CI exposed the mismatch, and the project moved to Java 21.
 - **Find the cause before changing code.** On GitHub all 53 UI tests failed. The browser console showed HTTP 403, and one `curl` request showed Cloudflare's `cf-mitigated: challenge` header. The site blocks cloud runners, so I skip the UI suite there with a visible warning instead of trying to get around the block.
-- **Contract tests find bugs that status-code checks miss.** Checking every response against the OpenAPI spec found 8 API mismatches (#18–#25) in responses that looked fine to ordinary tests: wrong status codes, nulls where strings are documented, undocumented fields.
-- **Understand the app before automating it.** My order test first failed with HTTP 422. The bug was in my test data, not in the API: DevTools showed that the real checkout looks up the address from the postcode first. I changed the test to follow the same flow.
+- **Contract tests find bugs that status-code checks miss.** Checking every response against the OpenAPI spec found 5 API mismatches (#20, #21, #23, #24, #25) that ordinary tests could miss: undocumented fields, nulls where the spec does not allow them, and a 201 where it documents 200.
+- **Understand the app before automating it.** My order test first failed with HTTP 422. The bug was in my test data, not in the API: DevTools showed that the real checkout looks up the address from the postcode first. The test now follows the same flow.
 - **A known defect should be visible, not disabled.** Tests for reported bugs skip only while the exact symptom is still there and link to the bug report. When the bug is fixed they run again as normal checks, which `enabled = false` would never do.
 - **Rerun once before calling something flaky or a bug.** A few runs failed with no response from the server. Each passed when rerun alone, so I recorded them honestly instead of raising timeouts to hide them.

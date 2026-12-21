@@ -1,6 +1,6 @@
 # Bug reports – Toolshop v5.0
 
-Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself, 18-19 by the Postman collection, and 20-25 by the Rest Assured contract filter, all against the standard API and its OpenAPI spec. Every report has steps, expected vs actual results, severity and priority, ready to copy into Jira; UI reports also have a screenshot.
+Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself, 18-19 by the Postman collection, 22 by a Rest Assured negative test, and 20, 21 and 23-25 by the Rest Assured contract filter, all against the standard API and its OpenAPI spec. Every report has steps, expected vs actual results, severity and priority, ready to copy into Jira; UI reports also have a screenshot.
 
 | # | Report | Area | Severity | Priority |
 |---|---|---|---|---|

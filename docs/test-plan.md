@@ -85,5 +85,4 @@ Use the application's test accounts only for appropriate test activity. Keep cre
 
 - The public Toolshop URLs are the targets for this plan; no separate staging URL was provided.
 - Chrome and Edge are the agreed browser targets for this plan.
-- The existing README currently describes a Playwright/TypeScript project, while this project plan follows the Java/Selenium stack specified in `CLAUDE.md`. The README has not been changed.
 - No test execution results, pass rates, defect counts, or coverage figures are asserted here.
