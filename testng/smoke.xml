@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- One key check per area (home, login, search, cart, checkout): a quick "is the shop working?" run. -->
 <suite name="Smoke">
   <listeners>
     <listener class-name="com.ahinsa.toolshop.listeners.ExtentReportListener"/>
@@ -7,8 +8,18 @@
   <test name="Smoke UI">
     <classes>
       <class name="com.ahinsa.toolshop.ui.HomePageSmokeTests"/>
-      <class name="com.ahinsa.toolshop.ui.LoginTests"/>
-      <class name="com.ahinsa.toolshop.ui.SearchAndFilterTests"/>
+      <class name="com.ahinsa.toolshop.ui.LoginTests">
+        <methods><include name="validCustomerCanLogIn"/></methods>
+      </class>
+      <class name="com.ahinsa.toolshop.ui.SearchAndFilterTests">
+        <methods><include name="searchShowsOnlyMatchingProducts"/></methods>
+      </class>
+      <class name="com.ahinsa.toolshop.ui.CartTests">
+        <methods><include name="addedProductAppearsInCart"/></methods>
+      </class>
+      <class name="com.ahinsa.toolshop.ui.CheckoutTests">
+        <methods><include name="guestCanContinueToBillingAddress"/></methods>
+      </class>
     </classes>
   </test>
 </suite>

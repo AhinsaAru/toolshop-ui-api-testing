@@ -48,7 +48,7 @@ toolshop-ui-api-testing/
     │   ├── driver/           DriverFactory, BrowserType (CHROME, EDGE)
     │   ├── pages/            BasePage, HomePage, LoginPage, ForgotPasswordPage, RegisterPage, ProductDetailsPage, CartPage
     │   │   ├── checkout/     SignInStep, BillingAddressStep, PaymentStep, OrderConfirmationPage
-    │   │   ├── account/      AccountPage, ProfilePage, InvoicesPage, FavoritesPage
+    │   │   ├── account/      AccountPage, ProfilePage
     │   │   └── components/   HeaderComponent, ProductCardComponent, FilterSidebarComponent
     │   ├── api/              SpecBuilder, OpenApiContract
     │   │   ├── clients/      AuthClient, UsersClient, ProductsClient, CartClient, InvoicesClient, FavoritesClient, PostcodeClient

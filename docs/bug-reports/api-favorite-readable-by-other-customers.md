@@ -26,7 +26,7 @@ Two newly registered customers, A and B, each with their own token.
 
 Customer B cannot read the favorite. HTTP 404 `{"message":"Requested item not found"}`, as for an id that does not exist, or HTTP 403.
 
-The spec documents 404 for a favorite that is not found, but does not say what happens when it belongs to someone else. The expectation is based on normal access control and on GET /favorites, which does not show A's favorite to B.
+The spec documents 404 for a favorite that is not found, but does not say what happens when it belongs to someone else. The expectation is based on normal access control, on GET /favorites, which does not show A's favorite to B, and on GET /invoices/{invoiceId} in the same API, which returns 404 for another customer's invoice (checked 2026-12-21).
 
 ## Actual result
 
@@ -51,7 +51,7 @@ Comparison requests from the same run:
 ## Severity and priority
 
 - Suggested severity: Medium. One customer's data is visible to another, but it is limited to a user id and a product id, and the caller must know the favorite's id. The ids are long and not simple counters, so guessing one is unlikely.
-- Suggested priority: High. It is an access-control failure, and other endpoints that load a record by id should be checked for the same problem. Subject to team triage.
+- Suggested priority: High. It is an access-control failure, and other endpoints that load a record by id should be checked for the same problem (GET /invoices/{invoiceId} was checked and is protected). Subject to team triage.
 
 ## Reproducibility and evidence
 

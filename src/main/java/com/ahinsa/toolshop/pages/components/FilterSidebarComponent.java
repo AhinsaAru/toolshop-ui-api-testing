@@ -38,6 +38,12 @@ public class FilterSidebarComponent extends BasePage {
         return this;
     }
 
+    /** Moves the lower handle up one large step with the Page Up key (20 on the 0-200 slider). */
+    public FilterSidebarComponent raisePriceMin() {
+        waitForClickable(PRICE_MIN_HANDLE).sendKeys(Keys.PAGE_UP);
+        return this;
+    }
+
     public int getPriceMin() {
         return Integer.parseInt(waitForVisible(PRICE_MIN_HANDLE).getAttribute("aria-valuenow"));
     }

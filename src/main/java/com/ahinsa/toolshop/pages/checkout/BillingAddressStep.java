@@ -53,6 +53,12 @@ public class BillingAddressStep extends BasePage {
         }
     }
 
+    /** Step 3 -> step 4 of the checkout wizard. */
+    public PaymentStep proceedToPayment() {
+        click(PROCEED_TO_PAYMENT);
+        return new PaymentStep();
+    }
+
     public HeaderComponent header() {
         return new HeaderComponent();
     }

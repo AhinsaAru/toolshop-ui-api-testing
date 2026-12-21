@@ -61,6 +61,12 @@ public class HomePage extends BasePage {
         return this;
     }
 
+    /** Raises the minimum price by one large slider step and waits for the filtered products. */
+    public HomePage raiseMinimumPrice() {
+        reloadGridAfter(filters::raisePriceMin);
+        return this;
+    }
+
     public int getPriceRangeMin() {
         return filters.getPriceMin();
     }

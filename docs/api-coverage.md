@@ -55,7 +55,7 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 | Invoice | GET | `/invoices` | PM, RA | PM 401; RA 401 | - |  |
 | Invoice | POST | `/invoices` | RA (order flow) | - | - |  |
 | Invoice | POST | `/invoices/guest` | RA (guest order) | - | - |  |
-| Invoice | GET | `/invoices/{invoiceId}` | RA (order flow) | - | - |  |
+| Invoice | GET | `/invoices/{invoiceId}` | RA (order flow) | RA 404 other customer | - |  |
 | Invoice | PUT | `/invoices/{invoiceId}` | - | - | - | Admin only, out of scope |
 | Invoice | PATCH | `/invoices/{invoiceId}` | - | - | - | Admin only, out of scope |
 | Invoice | GET | `/invoices/{invoice_number}/download-pdf` | - | - | - | In scope, not automated yet (gap) |

@@ -6,6 +6,7 @@
   </listeners>
   <test name="UI Regression">
     <classes>
+      <class name="com.ahinsa.toolshop.ui.HomePageSmokeTests"/>
       <class name="com.ahinsa.toolshop.ui.LoginTests"/>
       <class name="com.ahinsa.toolshop.ui.RegistrationTests"/>
       <class name="com.ahinsa.toolshop.ui.SearchAndFilterTests"/>
