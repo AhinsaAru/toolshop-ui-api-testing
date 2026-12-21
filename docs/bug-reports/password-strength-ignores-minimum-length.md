@@ -8,7 +8,7 @@ On the registration page, the strength indicator rates `aB1!` (4 characters) as 
 
 - Application: Practice Software Testing - Toolshop (standard version)
 - URL: https://practicesoftwaretesting.com/auth/register
-- Browser: _<browser and version>_, Windows 11
+- Browser: Google Chrome 159.0.8154.113 (re-check on 2026-12-21), Windows 11
 - Found: 2026-12-12
 
 ## Preconditions
@@ -40,6 +40,6 @@ The label shows "Very Strong" (4 of 5 levels). The hint list above it still says
 
 ## Reproducibility and evidence
 
-Reproduced _<X of Y>_ times.
+Observed once manually (2026-12-12). Re-checked 2026-12-21 in Google Chrome 159.0.8154.113 (headless, Selenium): 0 of 3 times. No label was highlighted for `aB1!`, because the indicator does not update at all (see password-strength-indicator-never-updates.md). Test this again once that bug is fixed.
 
-Screenshot: _<to add - the "Very Strong" label with aB1! in the field>_
+No screenshot: the label cannot be shown on screen while that bug exists.

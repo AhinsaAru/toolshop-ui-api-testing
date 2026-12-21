@@ -8,7 +8,7 @@ On the registration page, the "Password strength" indicator (Weak / Moderate / S
 
 - Application: Practice Software Testing - Toolshop (standard version)
 - URL: https://practicesoftwaretesting.com/auth/register
-- Browser: _<browser and version>_, Windows 11. Also seen in an automated Chrome run (Selenium).
+- Browser: Google Chrome 159.0.8154.113 (re-check on 2026-12-21), Windows 11. Also seen in an automated Chrome run (Selenium).
 - Found: 2026-12-12
 
 ## Preconditions
@@ -43,6 +43,6 @@ As the password is typed, the label for the current strength is highlighted and 
 
 ## Reproducibility and evidence
 
-Manual: reproduced _<X of Y>_ times. Automated: 7 of 7 checks (2026-12-12).
+Automated: 7 of 7 checks (2026-12-12). Re-checked 2026-12-21 in Google Chrome 159.0.8154.113 (headless, Selenium): reproduced 3 of 3 times with `aB1!xyzw`, each in a new browser.
 
 ![Password aB1!xyzw entered, no strength label highlighted, bar width 0%](./password-strength-indicator-never-updates.png)

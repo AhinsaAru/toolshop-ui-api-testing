@@ -9,7 +9,7 @@ On the standard site, after a user submits the Forgot Password form, the confirm
 - Application: Practice Software Testing - Toolshop (standard version)
 - URL: https://practicesoftwaretesting.com/auth/forgot-password
 - API: `POST /users/forgot-password`. The Swagger description says: "Request a new password, it actually sets the password to `welcome02`".
-- Browser: _<browser and version>_, Windows 11
+- Browser: Google Chrome 159.0.8154.113 (re-check on 2026-12-21), Windows 11
 - Found: 2026-12-12
 
 ## Preconditions
@@ -48,6 +48,6 @@ On the standard site, after a user submits the Forgot Password form, the confirm
 
 ## Reproducibility and evidence
 
-Reproduced _<X of Y>_ times.
+Re-checked 2026-12-21 in Google Chrome 159.0.8154.113 (headless, Selenium): reproduced 3 of 3 times, each in a new browser with a newly registered account. The re-check covered steps 1-5, not the logins in step 6.
 
-Screenshot: _<to add - taken with a throwaway test account, not a personal email>_
+![Forgot Password page showing page.forgot-password.confirm in the green box](./forgot-password-raw-translation-key.png)
