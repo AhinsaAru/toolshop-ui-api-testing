@@ -53,6 +53,11 @@ public final class OpenApiContract {
             .withRule("Known defect #23 api-product-detail-specs-not-documented",
                     allOf(isResponse(), methodIs(PathItem.HttpMethod.GET), pathContainsSubstring("/products/"),
                             messageContainsSubstring("property 'specs' is not defined in the schema")))
+            .withRule("Known defect #27 api-product-co2-rating-null-but-spec-says-string",
+                    // In a product itself (/co2_rating) or in a product list (/data/0/co2_rating), nowhere else.
+                    allOf(isResponse(), methodIs(PathItem.HttpMethod.GET), pathContainsSubstring("/products"),
+                            messageContainsSubstring("null found, string expected"),
+                            instancePointerMatches("(/data/\\d+)?/co2_rating")))
             .withRule("Known defect #24 api-cart-responses-differ-from-spec (GET cart fields)",
                     allOf(isResponse(), methodIs(PathItem.HttpMethod.GET), pathContainsSubstring("/carts/"),
                             messageContainsRegexp(
