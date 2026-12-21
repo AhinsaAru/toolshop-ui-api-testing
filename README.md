@@ -49,7 +49,7 @@ Manual testing and defects:
 | Contract testing | Atlassian `openapi-request-validator-restassured` 3.0.0 (every response checked against the OpenAPI spec) |
 | JSON schema validation | networknt `json-schema-validator` 2.0.1 (the version the Atlassian validator is built against) |
 | Manual API testing | Postman, run from the command line with Newman 6.2.3 and newman-reporter-htmlextra 1.23.1 |
-| Defect reports | Markdown, in Jira bug format |
+| Defect reports | Jira, with Markdown copies in the repository |
 | CI | GitHub Actions |
 | Browsers | Chrome, Microsoft Edge |
 
@@ -242,7 +242,7 @@ All from real runs on 14 Dec 2026.
 - **The site is a shared public demo.** Its data can change and other users can affect it, for example the seeded `customer@` account was locked (HTTP 423) during the project. That is why every test registers its own throwaway account.
 - **The demo site resets its data at irregular times.** Products are then recreated with new ids. A reset during an API run on 21 Dec 2026 caused a short burst of HTTP 500 errors and rejected product ids, and 5 of 38 tests failed. The creation time inside the product ids showed the reset happened mid-run; the next run passed.
 - **Occasional network failures against the public site.** During this project a few single runs failed with no response from the server (a connection timeout, a page that did not load within the wait). Each one passed when rerun alone. They are reported as they happened, and timeouts were not raised to hide them. Random "header parser received no bytes" errors in the API tests were a different problem: they came from how the Java HTTP client handled connections the server had closed, and were fixed by using Rest Assured's Apache client.
-- **Defect reports are kept as Markdown** in Jira bug format; they are not linked to a live Jira project.
+- **The Jira project is not linked here.** The copies to read are the Markdown reports in [docs/bug-reports/](docs/bug-reports/).
 
 ---
 

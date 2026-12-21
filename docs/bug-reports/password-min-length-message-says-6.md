@@ -8,7 +8,7 @@ On the registration page, the password rule is "at least 8 characters" (the hint
 
 - Application: Practice Software Testing - Toolshop (standard version)
 - URL: https://practicesoftwaretesting.com/auth/register
-- Browser: _<browser and version>_, Windows 11. Also seen in the automated REG-004 run (Chrome, Selenium).
+- Browser: Google Chrome 159.0.8154.113 (re-check on 2026-12-21), Windows 11. Also seen in the automated REG-004 run (Chrome, Selenium).
 - Found: 2026-12-12
 
 ## Preconditions
@@ -41,6 +41,6 @@ Registration is refused (correct), but the message says "Password must be minima
 
 ## Reproducibility and evidence
 
-Reproduced _<X of Y>_ times manually; the automated REG-004 check passes on every run (7 characters rejected).
+Re-checked 2026-12-21 in Google Chrome 159.0.8154.113 (headless, Selenium): reproduced 3 of 3 times, each in a new browser. The automated REG-004 check passes on every run (7 characters rejected).
 
-Screenshot: _<to add - the "minimal 6" message with a 7-character password entered>_
+![Registration form with a 7-character password and the message "Password must be minimal 6 characters long."](./password-min-length-message-says-6.png)
