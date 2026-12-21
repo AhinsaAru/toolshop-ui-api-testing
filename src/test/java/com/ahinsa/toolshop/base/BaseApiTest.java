@@ -51,7 +51,8 @@ public abstract class BaseApiTest {
                 .orElseThrow(() -> new IllegalStateException("Setup failed: no in-stock product on page 1."));
     }
 
-    private static User registerNewCustomer() {
+    /** Registers a brand-new customer, for tests that also need the email and password (e.g. to log in again). */
+    protected static User registerNewCustomer() {
         User newCustomer = TestDataFactory.newCustomer();
         Response response = new UsersClient().register(newCustomer);
         if (response.statusCode() != 201) {

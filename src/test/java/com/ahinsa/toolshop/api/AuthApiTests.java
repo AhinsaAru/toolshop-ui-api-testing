@@ -9,7 +9,7 @@ import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
- * Contains API tests for authentication (POST /users/login).
+ * Contains API tests for authentication (login, logout).
  * Every response is also checked against the OpenAPI spec by the filter in SpecBuilder.
  */
 public class AuthApiTests extends BaseApiTest {
@@ -39,5 +39,19 @@ public class AuthApiTests extends BaseApiTest {
         Assert.assertEquals(response.statusCode(), 401, "A wrong password should return HTTP 401.");
         Assert.assertNull(response.as(TokenResponse.class).accessToken(),
                 "A rejected login must not return an access_token.");
+    }
+
+    @Test(description = "GET /users/logout: the token stops working after logout (state transition)")
+    public void logoutInvalidatesToken() {
+        // Own customer: logging out the shared one would break other tests that use its token.
+        String token = newCustomerToken();
+        Assert.assertEquals(usersClient.getCurrentUser(token).statusCode(), 200,
+                "Before logout the token should work on GET /users/me.");
+
+        Response logout = authClient.logout(token);
+
+        Assert.assertEquals(logout.statusCode(), 200, "Logging out should return HTTP 200.");
+        Assert.assertEquals(usersClient.getCurrentUser(token).statusCode(), 401,
+                "After logout the same token should be rejected with HTTP 401.");
     }
 }

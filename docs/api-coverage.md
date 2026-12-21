@@ -10,8 +10,8 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 ## Summary
 
 - Operations in the spec: 88 (including 7 HTTP QUERY variants)
-- Covered by at least one test: 18
-- Not covered: 70. Each one has a reason below. 13 of them are in the project scope and marked **(gap)**: candidates for the next tests. The rest are admin features, the 7 QUERY variants, or features outside the project scope (the scope is registration, login, products, cart, checkout and account).
+- Covered by at least one test: 20
+- Not covered: 68. Each one has a reason below. 11 of them are in the project scope and marked **(gap)**: candidates for the next tests. The rest are admin features, the 7 QUERY variants, or features outside the project scope (the scope is registration, login, products, cart, checkout and account).
 
 ## Operations
 
@@ -95,9 +95,9 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 | User | POST | `/users/register` | PM, RA | PM 422; RA 422, 422 malformed email (skipped: #22) | #20, #21 |  |
 | User | POST | `/users/login` | PM, RA | PM 401; RA 401 | #19 |  |
 | User | POST | `/users/forgot-password` | - | - | - | Covered by UI tests LOGIN-012/013 only, not API (gap) |
-| User | POST | `/users/change-password` | - | - | - | In scope, not automated yet (gap) |
+| User | POST | `/users/change-password` | RA (old password rejected, new one works) | - | - |  |
 | User | GET | `/users/me` | PM, RA | PM 401; RA 401 | 401 body |  |
-| User | GET | `/users/logout` | - | - | - | In scope, not automated yet (gap) |
+| User | GET | `/users/logout` | RA (token rejected afterwards) | - | - |  |
 | User | GET | `/users/refresh` | - | - | - | In scope, not automated yet (gap) |
 | User | GET | `/users/{userId}` | - | - | - | Admin only, out of scope |
 | User | PUT | `/users/{userId}` | - | - | - | Profile update; not API-tested (gap) |

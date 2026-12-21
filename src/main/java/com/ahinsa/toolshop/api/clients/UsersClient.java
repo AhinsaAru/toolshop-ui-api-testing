@@ -3,6 +3,7 @@ package com.ahinsa.toolshop.api.clients;
 import static io.restassured.RestAssured.given;
 
 import com.ahinsa.toolshop.api.SpecBuilder;
+import com.ahinsa.toolshop.api.models.request.ChangePasswordRequest;
 import com.ahinsa.toolshop.data.models.User;
 import io.restassured.response.Response;
 
@@ -24,6 +25,15 @@ public class UsersClient {
                 .spec(SpecBuilder.authSpec(token))
                 .when()
                 .get("/users/me");
+    }
+
+    /** POST /users/change-password with the user's token: spec says 200 on success. */
+    public Response changePassword(String token, ChangePasswordRequest passwords) {
+        return given()
+                .spec(SpecBuilder.authSpec(token))
+                .body(passwords)
+                .when()
+                .post("/users/change-password");
     }
 
     /** GET /users/me without any token: spec says 401. */
