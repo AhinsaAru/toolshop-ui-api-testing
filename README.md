@@ -20,15 +20,15 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 
 | Suite | Tests | Passed | Failed | Skipped | Run on |
 |---|---|---|---|---|---|
-| Smoke (UI) | 16 | 14 | 0 | 2 | Chrome, headless |
-| Regression (UI) | 54 | 45 | 0 | 9 | Chrome |
-| Cross-browser (UI) | 108 | 89 | 1 | 18 | Chrome, Edge: the 54 regression tests in each browser. The failure was the Google sign-in test in Edge: the popup stayed on Toolshop's redirect URL and never reached Google. It passed when rerun alone in Edge, so it is recorded as a one-off, not a defect. |
-| API (Rest Assured + contract) | 37 | 29 | 0 | 8 | Local run |
+| Smoke (UI) | 5 | 5 | 0 | 0 | Chrome, headless |
+| Regression (UI) | 57 | 48 | 0 | 9 | Chrome, headless |
+| Cross-browser (UI) | 108 | 89 | 1 | 18 | Chrome, Edge: an earlier run, with the 54 regression tests that existed then in each browser. The failure was the Google sign-in test in Edge: the popup stayed on Toolshop's redirect URL and never reached Google. It passed when rerun alone in Edge, so it is recorded as a one-off, not a defect. |
+| API (Rest Assured + contract) | 38 | 30 | 0 | 8 | Local run |
 | Postman / Newman | 85 assertions in 18 requests | 83 | 0 | 2 | Newman 6.2.3 |
 
 Manual testing and defects:
 
-- **57** designed test cases across 9 modules; **24** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
+- **58** designed test cases across 9 modules; **25** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
 - **26** defect reports ([bug-reports/](docs/bug-reports/README.md)):
   - 12 found on the deliberately buggy version of the site,
   - 5 on the standard site (UI),
@@ -122,7 +122,7 @@ toolshop-ui-api-testing/
     │   ├── driver/           DriverFactory, BrowserType (CHROME, EDGE)
     │   ├── pages/            BasePage, HomePage, LoginPage, ForgotPasswordPage, RegisterPage, ProductDetailsPage, CartPage
     │   │   ├── checkout/     SignInStep, BillingAddressStep, PaymentStep, OrderConfirmationPage
-    │   │   ├── account/      AccountPage, ProfilePage, InvoicesPage, FavoritesPage
+    │   │   ├── account/      AccountPage, ProfilePage
     │   │   └── components/   HeaderComponent, ProductCardComponent, FilterSidebarComponent
     │   ├── api/              SpecBuilder, OpenApiContract
     │   │   ├── clients/      AuthClient, UsersClient, ProductsClient, CartClient, InvoicesClient, FavoritesClient, PostcodeClient
@@ -193,7 +193,7 @@ On Windows PowerShell, quote each `-D` argument: `mvn test "-Dsurefire.suiteXmlF
 
 All from real runs on 14 Dec 2026.
 
-**ExtentReports: smoke suite (14 passed, 2 skipped)**
+**ExtentReports: smoke suite, earlier 16-test version (14 passed, 2 skipped)**
 
 ![ExtentReports test list](docs/images/extent-report.png)
 
@@ -240,6 +240,7 @@ All from real runs on 14 Dec 2026.
 - **API coverage is partial:** 22 of 88 spec operations. Admin-only and out-of-scope operations are listed with reasons in [api-coverage.md](docs/api-coverage.md).
 - **The Google sign-in test depends on a third-party redirect** (Toolshop's API → Google). In one Edge run the redirect did not happen within the 30-second wait; a rerun passed. Choosing a Google account stays manual, because Google blocks automated browsers.
 - **The site is a shared public demo.** Its data can change and other users can affect it, for example the seeded `customer@` account was locked (HTTP 423) during the project. That is why every test registers its own throwaway account.
+- **The demo site resets its data at irregular times.** Products are then recreated with new ids. A reset during an API run on 21 Dec 2026 caused a short burst of HTTP 500 errors and rejected product ids, and 5 of 38 tests failed. The creation time inside the product ids showed the reset happened mid-run; the next run passed.
 - **Occasional network failures against the public site.** During this project a few single runs failed with no response from the server (a connection timeout, a page that did not load within the wait). Each one passed when rerun alone. They are reported as they happened, and timeouts were not raised to hide them. Random "header parser received no bytes" errors in the API tests were a different problem: they came from how the Java HTTP client handled connections the server had closed, and were fixed by using Rest Assured's Apache client.
 - **Defect reports are kept as Markdown** in Jira bug format; they are not linked to a live Jira project.
 
@@ -250,11 +251,11 @@ All from real runs on 14 Dec 2026.
 | # | Phase | Status |
 |---|---|---|
 | 1 | Test plan | ✅ Done |
-| 2 | Test cases | ✅ Done (57 cases) |
+| 2 | Test cases | ✅ Done (58 cases) |
 | 3 | Defect reports | ✅ Done (26 reports, added to through later phases) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |
-| 6 | Page objects and UI tests | ✅ Done: login (including Google sign-in and forgot password), registration (including password strength), search and filters, product details, cart, guest checkout, account profile |
+| 6 | Page objects and UI tests | ✅ Done: login (including Google sign-in and forgot password), registration (including password strength), search and filters, product details, cart, guest checkout up to a placed order, account profile |
 | 7 | Data-driven and cross-browser (Chrome, Edge) | ✅ Done: login, registration and password-strength data read from JSON; full UI suite on Chrome and Edge |
 | 8 | Postman + Newman | ✅ Done: 18 requests, token chaining, 401/404/422 negatives, Newman with HTML and JUnit reports |
 | 9 | API framework + OpenAPI contract tests | ✅ Done: 7 API clients, request chaining, JSON schemas, contract filter and contract tests, API coverage document |

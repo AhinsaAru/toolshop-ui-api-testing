@@ -1,5 +1,7 @@
 package com.ahinsa.toolshop.ui;
 
+import com.ahinsa.toolshop.api.clients.PostcodeClient;
+import com.ahinsa.toolshop.api.models.response.AddressLookupResponse;
 import com.ahinsa.toolshop.base.BaseUiTest;
 import com.ahinsa.toolshop.config.ConfigReader;
 import com.ahinsa.toolshop.data.TestDataFactory;
@@ -7,13 +9,15 @@ import com.ahinsa.toolshop.data.models.Address;
 import com.ahinsa.toolshop.data.models.User;
 import com.ahinsa.toolshop.pages.HomePage;
 import com.ahinsa.toolshop.pages.checkout.BillingAddressStep;
+import com.ahinsa.toolshop.pages.checkout.PaymentStep;
 import com.ahinsa.toolshop.pages.checkout.SignInStep;
+import io.restassured.response.Response;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
 /**
  * Contains UI tests for the checkout wizard (cart -> sign in -> billing address -> payment).
- * These tests stop before payment, so no order is ever placed on the public site.
+ * Only guestCanBuyWithCashOnDelivery places an order: one per run, like the API order tests.
  */
 public class CheckoutTests extends BaseUiTest {
     private static final String PRODUCT = "Pliers";
@@ -54,7 +58,34 @@ public class CheckoutTests extends BaseUiTest {
                 "With all six fields filled, 'Proceed' should become enabled.");
     }
 
-    /** Shared setup for both tests: one product in a new guest cart, then step 2 of the wizard. */
+    @Test(description = "CHECKOUT-006: Buy a product as a guest with cash on delivery (end to end)")
+    public void guestCanBuyWithCashOnDelivery() {
+        PaymentStep payment = openSignInStepWithOneProduct()
+                .continueAsGuest(TestDataFactory.newCustomer())
+                .proceedToBillingAddress()
+                .enterAddress(addressFromPostcodeLookup())
+                .proceedToPayment()
+                .payByCashOnDelivery();
+        Assert.assertEquals(payment.getSuccessMessage(), "Payment was successful",
+                "Cash on delivery should be accepted.");
+
+        String confirmation = payment.confirmOrder().getMessage();
+
+        Assert.assertTrue(confirmation.matches("Thanks for your order! Your invoice number is INV-\\d+\\."),
+                "The confirmation should thank the guest and show an invoice number, but was: " + confirmation);
+    }
+
+    /** Hybrid setup: the API rejects orders whose address does not match its postcode lookup (#25). */
+    private Address addressFromPostcodeLookup() {
+        Address input = TestDataFactory.newAddress();
+        Response lookup = new PostcodeClient().lookup(input.countryCode(), input.postalCode(), input.houseNumber());
+        Assert.assertEquals(lookup.statusCode(), 200, "Setup: the postcode lookup should return HTTP 200.");
+        AddressLookupResponse found = lookup.as(AddressLookupResponse.class);
+        return new Address(found.country(), found.postcode(), input.houseNumber(),
+                found.street(), found.city(), found.state());
+    }
+
+    /** Shared setup for all tests: one product in a new guest cart, then step 2 of the wizard. */
     private SignInStep openSignInStepWithOneProduct() {
         return new HomePage()
                 .open(config.getRequiredProperty("base.url"))
