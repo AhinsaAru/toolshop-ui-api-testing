@@ -1,6 +1,6 @@
 # Bug reports – Toolshop v5.0
 
-Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself, 18-19 by the Postman collection, and 20-25 by the Rest Assured contract filter, all against the standard API and its OpenAPI spec. Every report has steps, expected vs actual results, severity and priority, ready to copy into Jira; UI reports also have a screenshot.
+Reports 1-12 were found on the deliberately buggy site https://with-bugs.practicesoftwaretesting.com, each compared against the standard site https://practicesoftwaretesting.com. Reports 13-17 were found on the standard site itself, 18-19 by the Postman collection, 22 by a Rest Assured negative test, 20, 21 and 23-25 by the Rest Assured contract filter, and 26 while checking an endpoint before automating it, all against the standard API and its OpenAPI spec. Every report has steps, expected vs actual results, severity and priority, ready to copy into Jira; UI reports also have a screenshot.
 
 | # | Report | Area | Severity | Priority |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@ Reports 1-12 were found on the deliberately buggy site https://with-bugs.practic
 | 23 | [API product detail returns an undocumented "specs" array](api-product-detail-specs-not-documented.md) (standard API) | API contract | Low | Low |
 | 24 | [API cart responses differ from the spec (undocumented cart fields, "result" instead of "success")](api-cart-responses-differ-from-spec.md) (standard API) | API contract | Low | Medium |
 | 25 | [API invoices differ from the spec (201, nulls in non-nullable fields, undocumented fields and address rule)](api-invoice-responses-differ-from-spec.md) (standard API) | API contract | Low | Medium |
+| 26 | [API lets a customer read another customer's favorite](api-favorite-readable-by-other-customers.md) (standard API) | Favorites (API) | Medium | High |
 
 **Severity** is the impact on the user. **Priority** is a suggested fix order. Both are subject to team triage.
 

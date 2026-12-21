@@ -24,6 +24,14 @@ public class AuthClient {
                 .post("/users/login");
     }
 
+    /** GET /users/logout with the user's token: spec says 200 and the token is invalidated. */
+    public Response logout(String token) {
+        return given()
+                .spec(SpecBuilder.authSpec(token))
+                .when()
+                .get("/users/logout");
+    }
+
     /**
      * Returns a valid token for the user, logging in only the first time it is asked for that user.
      * Fewer logins keep the load on the public API low and avoid lockouts.

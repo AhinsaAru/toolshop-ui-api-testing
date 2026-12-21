@@ -1,5 +1,7 @@
 package com.ahinsa.toolshop.api;
 
+import com.ahinsa.toolshop.api.models.request.ChangePasswordRequest;
+import com.ahinsa.toolshop.api.models.request.LoginRequest;
 import com.ahinsa.toolshop.api.models.response.ErrorResponse;
 import com.ahinsa.toolshop.api.models.response.UserResponse;
 import com.ahinsa.toolshop.base.BaseApiTest;
@@ -11,7 +13,7 @@ import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 /**
- * Contains API tests for users (register, current user).
+ * Contains API tests for users (register, current user, change password).
  * Every response is also checked against the OpenAPI spec by the filter in SpecBuilder.
  */
 public class UsersApiTests extends BaseApiTest {
@@ -81,5 +83,22 @@ public class UsersApiTests extends BaseApiTest {
         Assert.assertEquals(response.statusCode(), 401, "GET /users/me without a token should return HTTP 401.");
         Assert.assertEquals(response.as(ErrorResponse.class).message(), "Unauthorized",
                 "The 401 body should carry the message documented in the spec.");
+    }
+
+    @Test(description = "POST /users/change-password: only the new password logs in afterwards (state transition)")
+    public void changedPasswordReplacesOldPassword() {
+        // Own customer: changing the shared customer's password would break other tests.
+        User user = registerNewCustomer();
+        String newPassword = TestDataFactory.compliantPassword(12);
+
+        Response change = usersClient.changePassword(authClient.tokenFor(user),
+                new ChangePasswordRequest(user.password(), newPassword, newPassword));
+
+        Assert.assertEquals(change.statusCode(), 200, "Changing the password should return HTTP 200.");
+        // authClient.login, not tokenFor: tokenFor would return the cached token without logging in.
+        Assert.assertEquals(authClient.login(new LoginRequest(user.email(), user.password())).statusCode(), 401,
+                "The old password should be rejected after the change.");
+        Assert.assertEquals(authClient.login(new LoginRequest(user.email(), newPassword)).statusCode(), 200,
+                "The new password should log in after the change.");
     }
 }

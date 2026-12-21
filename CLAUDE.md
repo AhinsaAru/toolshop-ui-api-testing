@@ -19,9 +19,9 @@ You are my QA mentor and pair programmer. This is a portfolio project for QA int
 
 - App under test: https://practicesoftwaretesting.com (Toolshop, Sprint 5). Use the deliberately buggy version only for manual defect hunting.
 - API: https://api.practicesoftwaretesting.com, Swagger UI at /api/documentation. The OpenAPI JSON is saved in src/test/resources/openapi/toolshop-openapi.json.
-- Test users (password welcome01): customer@practicesoftwaretesting.com, customer2@practicesoftwaretesting.com, admin@practicesoftwaretesting.com.
+- Test users: none are shared. Every test that needs a user registers a throwaway account, so no credentials are needed locally or in CI.
 - Scope: registration, login, product search and filters, product details, cart, checkout, account management (profile, invoices, favorites).
-- Stack: Java 21, Maven, Selenium WebDriver 4 (Selenium Manager, no WebDriverManager), TestNG, ExtentReports, Rest Assured, Jackson, JSON schema validator, Atlassian swagger-request-validator-restassured, Postman + Newman, Jira, GitHub Actions.
+- Stack: Java 21, Maven, Selenium WebDriver 4 (Selenium Manager, no WebDriverManager), TestNG, ExtentReports, Rest Assured, Jackson, JSON schema validator, Atlassian openapi-request-validator-restassured, Postman + Newman, Jira, GitHub Actions.
 - Base package: com.ahinsa.toolshop
 
 ## Architecture
@@ -36,35 +36,36 @@ Shared: ConfigReader, TestDataFactory, listeners, reports.
 
 ```text
 toolshop-ui-api-testing/
-├── .github/workflows/tests.yml
-├── docs/            test-plan.md, test-cases.csv, api-coverage.md, bug-reports/
-├── postman/         toolshop.postman_collection.json, toolshop.postman_environment.json
-├── testng/          smoke.xml, regression.xml, api.xml, cross-browser.xml
+├── .github/workflows/tests.yml   CI: API → headless UI → Newman, reports uploaded as artifacts
+├── docs/                         test-plan.md, test-cases.csv, api-coverage.md, bug-reports/
+├── postman/                      collection, environment, README
+├── testng/                       smoke.xml, regression.xml, api.xml, cross-browser.xml
+├── package.json                  Newman versions and the npm run test:postman script
 ├── pom.xml
 └── src/
     ├── main/java/com/ahinsa/toolshop/
-    │   ├── config/        ConfigReader
-    │   ├── driver/        DriverFactory, BrowserType
-    │   ├── pages/         BasePage, HomePage, ProductDetailsPage, LoginPage, RegisterPage, CartPage
-    │   │   ├── checkout/   SignInStep, BillingAddressStep, PaymentStep, OrderConfirmationPage
-    │   │   ├── account/    AccountPage, ProfilePage, InvoicesPage, FavoritesPage
-    │   │   └── components/ HeaderComponent, ProductCardComponent, FilterSidebarComponent
-    │   ├── api/           SpecBuilder
-    │   │   ├── clients/    AuthClient, ProductsClient, CartClient, UsersClient, InvoicesClient
-    │   │   └── models/     request/response POJOs
-    │   ├── data/          TestDataFactory, models/User, models/Address
-    │   └── utils/         ScreenshotUtil, JsonUtil
+    │   ├── config/           ConfigReader
+    │   ├── driver/           DriverFactory, BrowserType (CHROME, EDGE)
+    │   ├── pages/            BasePage, HomePage, LoginPage, ForgotPasswordPage, RegisterPage, ProductDetailsPage, CartPage
+    │   │   ├── checkout/     SignInStep, BillingAddressStep, PaymentStep, OrderConfirmationPage
+    │   │   ├── account/      AccountPage, ProfilePage, InvoicesPage, FavoritesPage
+    │   │   └── components/   HeaderComponent, ProductCardComponent, FilterSidebarComponent
+    │   ├── api/              SpecBuilder, OpenApiContract
+    │   │   ├── clients/      AuthClient, UsersClient, ProductsClient, CartClient, InvoicesClient, FavoritesClient, PostcodeClient
+    │   │   └── models/       request/ and response/ records
+    │   ├── data/             TestDataFactory, models/User, Address, RegistrationForm, RegistrationField
+    │   └── utils/            ScreenshotUtil, BrowserDiagnostics, JsonUtil, JsonSchemaUtil
     └── test/
         ├── java/com/ahinsa/toolshop/
-        │   ├── base/          BaseUiTest, BaseApiTest
-        │   ├── ui/            LoginTests, RegistrationTests, SearchAndFilterTests, ProductDetailsTests, CartTests, CheckoutTests, AccountTests
-        │   ├── api/           AuthApiTests, ProductsApiTests, CartApiTests, UsersApiTests, InvoicesApiTests, ContractTests
+        │   ├── base/         BaseUiTest, BaseApiTest
+        │   ├── ui/           UI test classes
+        │   ├── api/          Auth, Users, Products, Cart, Invoices, Favorites and Contract tests
         │   ├── dataproviders/ AuthDataProvider, RegistrationDataProvider
-        │   └── listeners/     ExtentReportListener
-        └── resources/     config.properties, testdata/, schemas/, openapi/
+        │   └── listeners/    ExtentReportListener
+        └── resources/        config.properties.example, testdata/, schemas/, openapi/
 ```
 
-Selenium, Rest Assured, Jackson, ExtentReports and the swagger validator are compile scope (framework code is in src/main); TestNG is test scope.
+Selenium, Rest Assured, Jackson, ExtentReports and the OpenAPI validator are compile scope (framework code is in src/main); TestNG is test scope.
 
 ## Page Object Model rules
 
@@ -87,9 +88,16 @@ Selenium, Rest Assured, Jackson, ExtentReports and the swagger validator are com
 - Keep docs/api-coverage.md: every endpoint from the spec, with positive/negative test status.
 - Do not generate client code from the spec.
 
+## Key decisions
+
+- **UI tests in CI:** Cloudflare answers HTTP 403 to GitHub-hosted runners. The workflow checks the site first and skips the UI suite with a visible warning if the answer is not 200. Do not try to bypass the block; UI results come from local runs.
+- **Known defects:** a test for a reported bug skips only while the exact symptom is still there, and names its bug report. Never use enabled = false. Known spec mismatches are narrow rules in OpenApiContract; any other mismatch must fail.
+
 ## Phases
 
 Do one phase per session; wait for my go-ahead before the next.
+
+Status: phases 1–11 are done; phase 12 (Review) is open.
 
 1. **Test plan** – docs/test-plan.md (scope, approach, environments, entry/exit criteria, risks, deliverables). Ask me 3–5 questions first.
 2. **Test cases** – docs/test-cases.csv (ID, Module, Title, Preconditions, Steps, Test Data, Expected Result, Priority, Technique). Use boundary value analysis and equivalence partitioning and name the technique. One module at a time. Mark ~18 automation candidates with reasons.
@@ -100,6 +108,6 @@ Do one phase per session; wait for my go-ahead before the next.
 7. **Data-driven and cross-browser** – DataProviders from testdata JSON for login/registration negatives; cross-browser.xml for Chrome and Edge.
 8. **Postman** – collection from the OpenAPI import, environment with baseUrl/token, login saves token, tests for status, time, fields, and 401/404/422 negatives; Newman command.
 9. **API framework** – SpecBuilder, AuthClient (log in once, reuse token), resource clients, POJOs, request chaining (cart flow), JSON schema validation, contract tests with OpenApiValidationFilter, api-coverage.md.
-10. **CI** – GitHub Actions: Java 21, Maven cache, API tests then headless UI tests, upload ExtentReports and screenshots even on failure, secrets for credentials.
+10. **CI** – GitHub Actions: Java 21, Maven cache, API tests then headless UI tests, upload ExtentReports and screenshots even on failure. No credentials needed: tests register their own accounts.
 11. **README** – summary, real results table, tech stack, architecture, structure, how to run, CI badge, report screenshots, links to docs, what I learned. Placeholders where I have not given numbers.
 12. **Review** – review the repo like a hiring manager (weaknesses in priority order), then ask me 10 interview questions one at a time and give feedback.

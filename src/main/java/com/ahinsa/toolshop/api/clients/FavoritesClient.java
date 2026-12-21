@@ -22,6 +22,13 @@ public class FavoritesClient {
                 .when().get("/favorites");
     }
 
+    /** GET /favorites/{favoriteId}: spec says 200 with the favorite, 404 if not found. */
+    public Response getFavorite(String token, String favoriteId) {
+        return given().spec(SpecBuilder.authSpec(token))
+                .pathParam("favoriteId", favoriteId)
+                .when().get("/favorites/{favoriteId}");
+    }
+
     /** DELETE /favorites/{favoriteId}: spec says 204. */
     public Response deleteFavorite(String token, String favoriteId) {
         return given().spec(SpecBuilder.authSpec(token))

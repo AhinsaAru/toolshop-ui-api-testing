@@ -9,6 +9,8 @@ Placing an order through POST /invoices works, but the contract does not match t
 3. **Undocumented fields**: `eco_discount_percentage`, `eco_discount_amount` and (in GET /invoices/{id}) `payment` are returned but are not in InvoiceResponse.
 4. **Undocumented business rule**: the billing city must belong to the billing country according to the postcode lookup, otherwise the API returns 422 "The billing_country does not match the entered address. The city does not belong to the selected country." The spec only says `billing_country` is a string.
 
+The guest order endpoint, POST /invoices/guest, also returns 201, a null `additional_discount_percentage` and the undocumented eco discount fields (added 2026-12-21). The address rule was not checked there.
+
 ## Environment
 
 - Application: Practice Software Testing - Toolshop API (standard version)
@@ -39,6 +41,7 @@ A logged-in customer and a cart that contains an in-stock product.
 - GET /invoices/{id} for the new invoice (200, Rest Assured run on 2026-12-14): the validator reports "null found, string expected" at `/status_message`; "null found, number expected" at `/additional_discount_percentage`, `/invoicelines/0/discount_percentage` and `/invoicelines/0/discounted_price`; and "property 'payment' / 'eco_discount_percentage' / 'eco_discount_amount' is not defined in the schema".
 - Step 4: HTTP 422 with the billing_country message above.
 - The web checkout also returned 201 for POST invoices (Chrome DevTools, 2026-12-14).
+- POST /invoices/guest with the step 2 body plus `guest_email`, `guest_first_name` and `guest_last_name`, and no token (2026-12-21): HTTP 201, while the spec documents only 200 and 422. The body has `"additional_discount_percentage":null` and the undocumented `eco_discount_percentage` and `eco_discount_amount`.
 
 ## Severity and priority
 

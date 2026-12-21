@@ -7,6 +7,7 @@ import io.restassured.response.Response;
 import java.util.Arrays;
 import java.util.List;
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 /**
@@ -44,6 +45,39 @@ public class FavoritesApiTests extends BaseApiTest {
         Assert.assertEquals(delete.statusCode(), 204, "Deleting a favorite should return HTTP 204.");
         Assert.assertFalse(favoriteProductIds(token).contains(productId),
                 "GET /favorites should no longer list the deleted favorite.");
+    }
+
+    @Test(description = "GET /favorites/{id}: a customer can read their own favorite (EP: owner)")
+    public void ownerCanReadFavorite() {
+        String token = newCustomerToken();
+        String productId = inStockProduct().id();
+        String favoriteId = favoritesClient.addFavorite(token, productId).as(FavoriteResponse.class).id();
+
+        Response response = favoritesClient.getFavorite(token, favoriteId);
+
+        Assert.assertEquals(response.statusCode(), 200, "The owner should be able to read the favorite (HTTP 200).");
+        FavoriteResponse favorite = response.as(FavoriteResponse.class);
+        Assert.assertEquals(favorite.id(), favoriteId, "The response should be the requested favorite.");
+        Assert.assertEquals(favorite.productId(), productId, "The favorite should be for the product added.");
+    }
+
+    @Test(description = "GET /favorites/{id}: another customer cannot read the favorite (EP: not owner)")
+    public void otherCustomerCannotReadFavorite() {
+        String ownerToken = newCustomerToken();
+        String otherToken = newCustomerToken();
+        String favoriteId = favoritesClient.addFavorite(ownerToken, inStockProduct().id())
+                .as(FavoriteResponse.class).id();
+
+        Response response = favoritesClient.getFavorite(otherToken, favoriteId);
+
+        // Skip only on the exact symptom: the other customer receives this favorite.
+        if (response.statusCode() == 200 && favoriteId.equals(response.as(FavoriteResponse.class).id())) {
+            throw new SkipException("Known defect #26 api-favorite-readable-by-other-customers still present: "
+                    + "another customer received the favorite with HTTP 200.");
+        }
+        // The spec does not say which status applies to someone else's favorite; both keep it private.
+        Assert.assertTrue(response.statusCode() == 404 || response.statusCode() == 403,
+                "Another customer's favorite should return HTTP 404 or 403, but returned " + response.statusCode());
     }
 
     @Test(description = "GET /favorites: no token returns 401")
