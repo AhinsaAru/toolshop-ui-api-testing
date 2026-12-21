@@ -28,7 +28,7 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 
 Manual testing and defects:
 
-- **56** designed test cases across 9 modules; **23** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
+- **57** designed test cases across 9 modules; **24** marked for automation and 1 partly ([test-cases.csv](docs/test-cases.csv)).
 - **26** defect reports ([bug-reports/](docs/bug-reports/README.md)):
   - 12 found on the deliberately buggy version of the site,
   - 5 on the standard site (UI),
@@ -250,7 +250,7 @@ All from real runs on 14 Dec 2026.
 | # | Phase | Status |
 |---|---|---|
 | 1 | Test plan | ✅ Done |
-| 2 | Test cases | ✅ Done (56 cases) |
+| 2 | Test cases | ✅ Done (57 cases) |
 | 3 | Defect reports | ✅ Done (26 reports, added to through later phases) |
 | 4 | Framework skeleton | ✅ Done |
 | 5 | UI core (config, driver, BasePage, reporting, smoke test) | ✅ Done |

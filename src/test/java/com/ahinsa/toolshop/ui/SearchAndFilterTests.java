@@ -73,4 +73,24 @@ public class SearchAndFilterTests extends BaseUiTest {
                     "Product '" + card.getName() + "' costs " + price + ", outside the range " + min + "-" + max + ".");
         }
     }
+
+    @Test(description = "FILTER-005: Raising the minimum price hides cheaper products (EP: below / within the range)")
+    public void raisingMinimumPriceHidesCheaperProducts() {
+        HomePage homePage = new HomePage().open(config.getRequiredProperty("base.url"));
+        List<BigDecimal> pricesBefore = homePage.getProductCards().stream().map(card -> card.getPrice()).toList();
+
+        homePage.raiseMinimumPrice();
+
+        BigDecimal min = BigDecimal.valueOf(homePage.getPriceRangeMin());
+        BigDecimal max = BigDecimal.valueOf(homePage.getPriceRangeMax());
+        // Control check: without a cheaper product to hide, the test could pass with a broken filter.
+        Assert.assertTrue(pricesBefore.stream().anyMatch(price -> price.compareTo(min) < 0),
+                "Before filtering, at least one product should cost less than " + min + ". Prices: " + pricesBefore);
+        List<ProductCardComponent> results = homePage.getProductCards();
+        Assert.assertFalse(results.isEmpty(), "The range " + min + "-" + max + " should still show products.");
+        for (ProductCardComponent card : results) {
+            Assert.assertTrue(card.getPrice().compareTo(min) >= 0 && card.getPrice().compareTo(max) <= 0,
+                    "Product '" + card.getName() + "' costs " + card.getPrice() + ", outside " + min + "-" + max + ".");
+        }
+    }
 }

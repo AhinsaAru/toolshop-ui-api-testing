@@ -61,6 +61,26 @@ public class InvoicesApiTests extends BaseApiTest {
                 "GET /invoices should list the new invoice " + invoice.invoiceNumber() + ".");
     }
 
+    @Test(description = "GET /invoices/{id}: another customer cannot read the invoice (EP: not owner)")
+    public void otherCustomerCannotReadInvoice() {
+        String ownerToken = newCustomerToken();
+        String otherToken = newCustomerToken();
+        String cartId = cartClient.createCart().as(CartResponse.class).id();
+        cartClient.addItem(cartId, inStockProduct().id(), 1);
+        String invoiceId = invoicesClient
+                .createInvoice(ownerToken, InvoiceRequest.cashOnDelivery(billingAddress(), cartId))
+                .as(InvoiceResponse.class).id();
+        // Control check: the invoice exists, so a 404 below can only mean "not yours".
+        Assert.assertEquals(invoicesClient.getInvoice(ownerToken, invoiceId).statusCode(), 200,
+                "The owner should be able to read the invoice (HTTP 200).");
+
+        Response response = invoicesClient.getInvoice(otherToken, invoiceId);
+
+        Assert.assertEquals(response.statusCode(), 404, "Another customer's invoice should return HTTP 404.");
+        Assert.assertFalse(response.asString().contains("billing_"),
+                "The response must not contain the owner's billing details.");
+    }
+
     @Test(description = "Guest order: a cart can be paid by cash on delivery without an account")
     public void guestCanPlaceOrder() {
         ProductResponse product = inStockProduct();

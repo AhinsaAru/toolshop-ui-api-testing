@@ -28,7 +28,7 @@ Define a practical, low-risk test approach for the Toolshop Sprint 5 web applica
 1. Review the available application, API documentation, and OpenAPI contract before defining detailed cases. Confirm the intended automation target before writing automated tests.
 2. Explore the in-scope user journeys manually. Record reproducible observations and evidence; report only verified defects.
 3. Design cases using equivalence partitioning and boundary value analysis where applicable. Keep test cases independent and identify suitable automation candidates.
-4. Automate UI flows with Java 17, Maven, Selenium WebDriver 4, and TestNG. Use page objects and components; keep assertions in tests.
+4. Automate UI flows with Java 21, Maven, Selenium WebDriver 4, and TestNG. Use page objects and components; keep assertions in tests.
 5. Automate API flows with Rest Assured clients and validate responses against the available OpenAPI contract. Tests use client methods rather than raw request chains.
 6. Run UI and API tests as separate suites. Keep public service traffic low; do not run parallel stress tests or repetitive high-volume requests.
 7. Record execution evidence, failures, environment details, and reproducible defects without inferring results from expected behavior.
@@ -41,9 +41,9 @@ Define a practical, low-risk test approach for the Toolshop Sprint 5 web applica
 | REST API | `https://api.practicesoftwaretesting.com` |
 | API documentation | `https://api.practicesoftwaretesting.com/api/documentation` |
 | Browsers | Chrome and Edge |
-| Automation runtime | Java 17 and Maven; Selenium Manager for browser driver management |
+| Automation runtime | Java 21 and Maven; Selenium Manager for browser driver management |
 
-Use the application's test accounts only for appropriate test activity. Keep credentials outside source control, supplied through local configuration or environment variables. Prefer controlled, identifiable test data and clean it up when the application supports safe cleanup.
+Every automated test that needs a user registers its own throwaway account (`@example.com`, generated password), so no shared accounts or stored credentials are needed. Use controlled, identifiable test data.
 
 ## Entry criteria
 
@@ -51,7 +51,7 @@ Use the application's test accounts only for appropriate test activity. Keep cre
 - The scope and test approach in this plan are accepted.
 - Relevant API documentation and the OpenAPI contract are available for review before API cases are written.
 - Required browser, Java, and Maven installations are available for automation work.
-- Test accounts and any required configuration are available without committing credentials.
+- Required configuration is available locally without committing credentials.
 - Test data and any cleanup method needed for state-changing flows are understood.
 
 ## Exit criteria
@@ -67,7 +67,7 @@ Use the application's test accounts only for appropriate test activity. Keep cre
 | Risk | Mitigation |
 | --- | --- |
 | The public environment may change or become unavailable. | Record the environment and time of execution; distinguish environment failures from product defects and retry only when appropriate. |
-| Shared test data or state-changing flows may affect later runs. | Use designated test accounts, create identifiable data, avoid relying on another test's state, and clean up where safe and supported. |
+| Shared test data or state-changing flows may affect later runs. | Each test registers its own throwaway account, creates identifiable data and never relies on another test's state. |
 | Repeated or concurrent requests could burden a public service. | Keep runs low-volume and sequential where appropriate; do not perform load or stress testing. |
 | The application and API contract may differ. | Validate behavior against the published contract and record confirmed mismatches as defects rather than silently adjusting expectations. |
 | Credentials could be exposed in source control or reports. | Read credentials from local configuration, environment variables, or CI secrets; do not commit them or include them in evidence. |
