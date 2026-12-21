@@ -3,6 +3,7 @@ package com.ahinsa.toolshop.api;
 import com.ahinsa.toolshop.api.clients.CartClient;
 import com.ahinsa.toolshop.api.clients.InvoicesClient;
 import com.ahinsa.toolshop.api.clients.PostcodeClient;
+import com.ahinsa.toolshop.api.models.request.GuestInvoiceRequest;
 import com.ahinsa.toolshop.api.models.request.InvoiceRequest;
 import com.ahinsa.toolshop.api.models.response.AddressLookupResponse;
 import com.ahinsa.toolshop.api.models.response.CartResponse;
@@ -35,12 +36,7 @@ public class InvoicesApiTests extends BaseApiTest {
         Assert.assertEquals(cartClient.addItem(cartId, product.id(), 2).statusCode(), 200,
                 "Setup: adding the product to the cart should return HTTP 200.");
 
-        Address fictional = TestDataFactory.newAddress();
-        Response lookup = postcodeClient.lookup(fictional.countryCode(), fictional.postalCode(), fictional.houseNumber());
-        Assert.assertEquals(lookup.statusCode(), 200, "Setup: the postcode lookup should return HTTP 200.");
-        AddressLookupResponse billing = lookup.as(AddressLookupResponse.class);
-
-        Response order = invoicesClient.createInvoice(token, InvoiceRequest.cashOnDelivery(billing, cartId));
+        Response order = invoicesClient.createInvoice(token, InvoiceRequest.cashOnDelivery(billingAddress(), cartId));
 
         // The spec documents 200, the API returns 201 (known defect #25); both mean "created".
         Assert.assertTrue(order.statusCode() == 200 || order.statusCode() == 201,
@@ -65,10 +61,41 @@ public class InvoicesApiTests extends BaseApiTest {
                 "GET /invoices should list the new invoice " + invoice.invoiceNumber() + ".");
     }
 
+    @Test(description = "Guest order: a cart can be paid by cash on delivery without an account")
+    public void guestCanPlaceOrder() {
+        ProductResponse product = inStockProduct();
+        String cartId = cartClient.createCart().as(CartResponse.class).id();
+        Assert.assertEquals(cartClient.addItem(cartId, product.id(), 2).statusCode(), 200,
+                "Setup: adding the product to the cart should return HTTP 200.");
+        InvoiceRequest details = InvoiceRequest.cashOnDelivery(billingAddress(), cartId);
+
+        // newCustomer() only creates the data; the guest is never registered.
+        Response order = invoicesClient.createGuestInvoice(
+                GuestInvoiceRequest.of(details, TestDataFactory.newCustomer()));
+
+        // The spec documents 200, the API returns 201 (known defect #25); both mean "created".
+        Assert.assertTrue(order.statusCode() == 200 || order.statusCode() == 201,
+                "A guest order should succeed, but returned HTTP " + order.statusCode() + ": " + order.asString());
+        InvoiceResponse invoice = order.as(InvoiceResponse.class);
+        Assert.assertNotNull(invoice.id(), "The guest invoice should have an id.");
+        Assert.assertNotNull(invoice.invoiceNumber(), "The guest invoice should have an invoice number.");
+        BigDecimal expectedTotal = product.price().multiply(BigDecimal.valueOf(2));
+        Assert.assertEquals(invoice.total().compareTo(expectedTotal), 0,
+                "The total should be 2 x " + product.price() + " = " + expectedTotal + ", but was " + invoice.total());
+    }
+
     @Test(description = "GET /invoices: no token returns 401")
     public void invoicesWithoutTokenAreUnauthorized() {
         Response response = invoicesClient.listInvoicesWithoutToken();
 
         Assert.assertEquals(response.statusCode(), 401, "GET /invoices without a token should return HTTP 401.");
+    }
+
+    /** A billing address from the postcode lookup: the API rejects addresses that do not match it (#25). */
+    private AddressLookupResponse billingAddress() {
+        Address fictional = TestDataFactory.newAddress();
+        Response lookup = postcodeClient.lookup(fictional.countryCode(), fictional.postalCode(), fictional.houseNumber());
+        Assert.assertEquals(lookup.statusCode(), 200, "Setup: the postcode lookup should return HTTP 200.");
+        return lookup.as(AddressLookupResponse.class);
     }
 }

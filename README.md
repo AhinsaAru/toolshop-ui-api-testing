@@ -23,7 +23,7 @@ Numbers are from real runs. "Skipped" tests are known defects: each one skips on
 | Smoke (UI) | 16 | 14 | 0 | 2 | Chrome, headless |
 | Regression (UI) | 54 | 45 | 0 | 9 | Chrome |
 | Cross-browser (UI) | 108 | 89 | 1 | 18 | Chrome, Edge: the 54 regression tests in each browser. The failure was the Google sign-in test in Edge: the popup stayed on Toolshop's redirect URL and never reached Google. It passed when rerun alone in Edge, so it is recorded as a one-off, not a defect. |
-| API (Rest Assured + contract) | 36 | 28 | 0 | 8 | Local run |
+| API (Rest Assured + contract) | 37 | 29 | 0 | 8 | Local run |
 | Postman / Newman | 85 assertions in 18 requests | 83 | 0 | 2 | Newman 6.2.3 |
 
 Manual testing and defects:
@@ -33,7 +33,7 @@ Manual testing and defects:
   - 12 found on the deliberately buggy version of the site,
   - 5 on the standard site (UI),
   - 9 on the standard API, found by the Postman tests, the OpenAPI contract filter, a Rest Assured negative test and a check made before automating an endpoint. Two of them are functional bugs: the API accepts an email address without "@" (#22), and one customer can read another's favorite (#26).
-- API coverage: **21 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
+- API coverage: **22 of 88** spec operations tested, with a reason for each one that is not ([api-coverage.md](docs/api-coverage.md)).
 
 ---
 
@@ -237,7 +237,7 @@ All from real runs on 14 Dec 2026.
 ## Known limitations
 
 - **UI tests do not run in CI.** Cloudflare challenges GitHub-hosted runners (HTTP 403), so the UI results come from local runs. See [Continuous integration](#continuous-integration).
-- **API coverage is partial:** 21 of 88 spec operations. Admin-only and out-of-scope operations are listed with reasons in [api-coverage.md](docs/api-coverage.md).
+- **API coverage is partial:** 22 of 88 spec operations. Admin-only and out-of-scope operations are listed with reasons in [api-coverage.md](docs/api-coverage.md).
 - **The Google sign-in test depends on a third-party redirect** (Toolshop's API → Google). In one Edge run the redirect did not happen within the 30-second wait; a rerun passed. Choosing a Google account stays manual, because Google blocks automated browsers.
 - **The site is a shared public demo.** Its data can change and other users can affect it, for example the seeded `customer@` account was locked (HTTP 423) during the project. That is why every test registers its own throwaway account.
 - **Occasional network failures against the public site.** During this project a few single runs failed with no response from the server (a connection timeout, a page that did not load within the wait). Each one passed when rerun alone. They are reported as they happened, and timeouts were not raised to hide them. Random "header parser received no bytes" errors in the API tests were a different problem: they came from how the Java HTTP client handled connections the server had closed, and were fixed by using Rest Assured's Apache client.

@@ -10,8 +10,8 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 ## Summary
 
 - Operations in the spec: 88 (including 7 HTTP QUERY variants)
-- Covered by at least one test: 21
-- Not covered: 67. Each one has a reason below. 10 of them are in the project scope and marked **(gap)**: candidates for the next tests. The rest are admin features, the 7 QUERY variants, or features outside the project scope (the scope is registration, login, products, cart, checkout and account).
+- Covered by at least one test: 22
+- Not covered: 66. Each one has a reason below. 9 of them are in the project scope and marked **(gap)**: candidates for the next tests. The rest are admin features, the 7 QUERY variants, or features outside the project scope (the scope is registration, login, products, cart, checkout and account).
 
 ## Operations
 
@@ -54,7 +54,7 @@ Every operation in the OpenAPI spec (`src/test/resources/openapi/toolshop-openap
 | Image | GET | `/images` | - | - | - | Out of scope |
 | Invoice | GET | `/invoices` | PM, RA | PM 401; RA 401 | - |  |
 | Invoice | POST | `/invoices` | RA (order flow) | - | - |  |
-| Invoice | POST | `/invoices/guest` | - | - | - | Guest checkout; not API-tested (gap) |
+| Invoice | POST | `/invoices/guest` | RA (guest order) | - | - |  |
 | Invoice | GET | `/invoices/{invoiceId}` | RA (order flow) | - | - |  |
 | Invoice | PUT | `/invoices/{invoiceId}` | - | - | - | Admin only, out of scope |
 | Invoice | PATCH | `/invoices/{invoiceId}` | - | - | - | Admin only, out of scope |
